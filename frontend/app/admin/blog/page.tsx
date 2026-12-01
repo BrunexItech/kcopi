@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi, BlogPost } from "@/lib/api";
 
 const EMPTY: Partial<BlogPost> = {
@@ -58,7 +58,7 @@ export default function AdminBlogPage() {
   }
 
   return (
-    <AdminShell>
+    <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Blog</h1>
         <button onClick={() => setEditing(EMPTY)} className="btn btn-primary !px-5 !py-2.5 !text-sm">
@@ -138,7 +138,7 @@ export default function AdminBlogPage() {
       )}
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : (
         <div className="overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm">
           {posts.map((post) => (
@@ -165,6 +165,6 @@ export default function AdminBlogPage() {
           {posts.length === 0 && <p className="p-6 text-[var(--color-ink-soft)]">No articles yet.</p>}
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }

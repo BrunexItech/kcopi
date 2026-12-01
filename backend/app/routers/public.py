@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Destination, Tour, GalleryImage, Enquiry, BlogPost, MediaAsset, NewsletterSubscriber
+from ..models import Destination, Tour, GalleryImage, Enquiry, BlogPost, MediaAsset, NewsletterSubscriber, SiteSettings
 from .. import schemas
 from ..limiter import limiter
 from ..mailer import send_email
@@ -63,6 +63,17 @@ def get_blog_post(slug: str, db: Session = Depends(get_db)):
 @router.get("/promotions", response_model=list[schemas.MediaAssetOut])
 def list_promotions(db: Session = Depends(get_db)):
     return db.query(MediaAsset).filter(MediaAsset.active == 1).order_by(MediaAsset.created_at.desc()).all()
+
+
+@router.get("/settings", response_model=schemas.SiteSettingsOut)
+def get_settings(db: Session = Depends(get_db)):
+    settings = db.query(SiteSettings).get(1)
+    if not settings:
+        settings = SiteSettings(id=1)
+        db.add(settings)
+        db.commit()
+        db.refresh(settings)
+    return settings
 
 
 @router.post("/newsletter", status_code=201)

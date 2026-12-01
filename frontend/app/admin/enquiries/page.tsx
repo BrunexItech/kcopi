@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi, Enquiry } from "@/lib/api";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -29,12 +29,18 @@ export default function AdminEnquiriesPage() {
     load();
   }
 
+  async function handleDelete(id: number) {
+    if (!confirm("Delete this enquiry? This cannot be undone.")) return;
+    await adminApi.deleteEnquiry(id);
+    load();
+  }
+
   return (
-    <AdminShell>
+    <>
       <h1 className="mb-6 text-3xl">Enquiries</h1>
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : items.length === 0 ? (
         <p className="text-[var(--color-ink-soft)]">No enquiries yet.</p>
       ) : (
@@ -82,11 +88,17 @@ export default function AdminEnquiriesPage() {
                     Mark {s}
                   </button>
                 ))}
+                <button
+                  onClick={() => handleDelete(e.id)}
+                  className="ml-auto rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-600"
+                >
+                  Delete
+                </button>
               </div>
             </div>
           ))}
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }

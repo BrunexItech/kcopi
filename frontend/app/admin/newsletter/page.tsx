@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi } from "@/lib/api";
 
 export default function AdminNewsletterPage() {
@@ -16,14 +16,14 @@ export default function AdminNewsletterPage() {
   }, []);
 
   return (
-    <AdminShell>
+    <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Newsletter Subscribers</h1>
         {!loading && <span className="text-sm text-[var(--color-ink-soft)]">{subscribers.length} total</span>}
       </div>
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : subscribers.length === 0 ? (
         <p className="text-[var(--color-ink-soft)]">No subscribers yet.</p>
       ) : (
@@ -36,6 +36,6 @@ export default function AdminNewsletterPage() {
           ))}
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }

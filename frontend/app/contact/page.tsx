@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import PageHero from "@/components/PageHero";
 import Icon from "@/components/Icon";
 import ContactForm from "./ContactForm";
+import { api } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -10,7 +11,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await api.getSettings().catch(() => ({
+    phone_display: "+254 712 261 111",
+    phone_tel: "+254712261111",
+    whatsapp_number: "254712261111",
+    instagram_url: "",
+    tiktok_url: "",
+    facebook_url: "",
+  }));
   return (
     <>
       <PageHero
@@ -32,7 +41,7 @@ export default function ContactPage() {
             <div className="mt-6 space-y-5">
               {(
                 [
-                  ["phone", "Call / WhatsApp", "+254 712 261 111", "tel:+254712261111"],
+                  ["phone", "Call / WhatsApp", settings.phone_display, `tel:${settings.phone_tel}`],
                   ["mail", "Email", "kcopi.info@gmail.com", "mailto:kcopi.info@gmail.com"],
                   ["map-pin", "Office", "P.O Box 363, Narok, Kenya", null],
                   ["clock", "Response Time", "Within 24 hours, 7 days a week", null],

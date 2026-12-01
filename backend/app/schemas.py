@@ -194,6 +194,26 @@ class MediaAssetOut(MediaAssetBase):
     created_at: datetime
 
 
+# ---------- Site settings ----------
+class SiteSettingsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    phone_display: str
+    phone_tel: str
+    whatsapp_number: str
+    instagram_url: str
+    tiktok_url: str
+    facebook_url: str
+
+
+class SiteSettingsUpdate(BaseModel):
+    phone_display: str
+    phone_tel: str
+    whatsapp_number: str
+    instagram_url: str = ""
+    tiktok_url: str = ""
+    facebook_url: str = ""
+
+
 # ---------- Auth ----------
 class LoginRequest(BaseModel):
     email: EmailStr

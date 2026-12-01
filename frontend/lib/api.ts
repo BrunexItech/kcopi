@@ -44,6 +44,15 @@ export interface GalleryImage {
   category: string;
 }
 
+export interface SiteSettings {
+  phone_display: string;
+  phone_tel: string;
+  whatsapp_number: string;
+  instagram_url: string;
+  tiktok_url: string;
+  facebook_url: string;
+}
+
 export interface Enquiry {
   id: number;
   name: string;
@@ -118,6 +127,7 @@ export const api = {
   getBlogPosts: () => apiFetch<BlogPost[]>("/api/blog"),
   getBlogPost: (slug: string) => apiFetch<BlogPost>(`/api/blog/${slug}`),
   getPromotions: () => apiFetch<MediaAsset[]>("/api/promotions"),
+  getSettings: () => apiFetch<SiteSettings>("/api/settings"),
   subscribeNewsletter: (email: string) =>
     apiFetch<{ status: string }>("/api/newsletter", { method: "POST", body: JSON.stringify({ email }) }),
   createEnquiry: (data: {
@@ -228,6 +238,7 @@ export const adminApi = {
   listEnquiries: () => adminFetch<Enquiry[]>("/api/admin/enquiries"),
   updateEnquiryStatus: (id: number, status: string) =>
     adminFetch<Enquiry>(`/api/admin/enquiries/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  deleteEnquiry: (id: number) => adminFetch<void>(`/api/admin/enquiries/${id}`, { method: "DELETE" }),
 
   listBlogPosts: () => adminFetch<BlogPost[]>("/api/admin/blog"),
   createBlogPost: (data: Partial<BlogPost>) =>
@@ -266,4 +277,8 @@ export const adminApi = {
 
   listNewsletterSubscribers: () =>
     adminFetch<{ id: number; email: string; created_at: string }[]>("/api/admin/newsletter"),
+
+  getSettings: () => adminFetch<SiteSettings>("/api/admin/settings"),
+  updateSettings: (data: SiteSettings) =>
+    adminFetch<SiteSettings>("/api/admin/settings", { method: "PUT", body: JSON.stringify(data) }),
 };

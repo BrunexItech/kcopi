@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LoadingImage from "@/components/LoadingImage";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi, GalleryImage, mediaUrl } from "@/lib/api";
 
 export default function AdminGalleryPage() {
@@ -40,7 +40,7 @@ export default function AdminGalleryPage() {
   }
 
   return (
-    <AdminShell>
+    <>
       <h1 className="mb-6 text-3xl">Gallery</h1>
 
       <div className="mb-8 rounded-2xl bg-[var(--color-surface)] p-6 shadow-sm">
@@ -83,7 +83,7 @@ export default function AdminGalleryPage() {
       </div>
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {items.map((img) => (
@@ -100,6 +100,6 @@ export default function AdminGalleryPage() {
           ))}
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }

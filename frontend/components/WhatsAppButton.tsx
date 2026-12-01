@@ -1,16 +1,16 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-
-const WHATSAPP_NUMBER = "254712261111";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
+  const { whatsapp_number } = useSiteSettings();
   if (pathname?.startsWith("/admin")) return null;
 
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Kcopi Global, I'd like to plan a safari.")}`}
+      href={`https://wa.me/${whatsapp_number}?text=${encodeURIComponent("Hi Kcopi Global, I'd like to plan a safari.")}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

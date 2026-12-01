@@ -112,3 +112,18 @@ class AdminUser(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     created_at = Column(DateTime, default=now_utc)
+
+
+class SiteSettings(Base):
+    __tablename__ = "site_settings"
+
+    # Single row (id=1): site-wide contact details editable from admin and
+    # read by the public site, instead of being hardcoded in components.
+    id = Column(Integer, primary_key=True, index=True)
+    phone_display = Column(String, nullable=False, default="+254 712 261 111")
+    phone_tel = Column(String, nullable=False, default="+254712261111")
+    whatsapp_number = Column(String, nullable=False, default="254712261111")
+    instagram_url = Column(String, nullable=False, default="")
+    tiktok_url = Column(String, nullable=False, default="")
+    facebook_url = Column(String, nullable=False, default="")
+    updated_at = Column(DateTime, default=now_utc, onupdate=now_utc)

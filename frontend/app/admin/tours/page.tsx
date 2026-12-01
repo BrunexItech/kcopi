@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi, Tour, ItineraryDay } from "@/lib/api";
 
 const EMPTY: Partial<Tour> = {
@@ -80,7 +80,7 @@ export default function AdminToursPage() {
   }
 
   return (
-    <AdminShell>
+    <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Tours</h1>
         <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary !px-5 !py-2.5 !text-sm">
@@ -89,7 +89,7 @@ export default function AdminToursPage() {
       </div>
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : (
         <div className="overflow-x-auto rounded-2xl bg-[var(--color-surface)] shadow-sm">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -226,7 +226,7 @@ export default function AdminToursPage() {
           </div>
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }
 

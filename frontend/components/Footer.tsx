@@ -7,6 +7,7 @@ import { mediaUrl } from "@/lib/api";
 import Icon from "@/components/Icon";
 import { subscribePageLoading } from "@/lib/pageLoadingSignal";
 import { api } from "@/lib/api";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
 function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -54,6 +55,12 @@ function NewsletterForm() {
 export default function Footer() {
   const pathname = usePathname();
   const [pageLoading, setPageLoadingState] = useState(false);
+  const { phone_display, phone_tel, whatsapp_number, instagram_url, tiktok_url, facebook_url } = useSiteSettings();
+  const socialLinks = [
+    { name: "instagram" as const, url: instagram_url, label: "Instagram" },
+    { name: "tiktok" as const, url: tiktok_url, label: "TikTok" },
+    { name: "facebook" as const, url: facebook_url, label: "Facebook" },
+  ].filter((s) => s.url);
 
   useEffect(() => subscribePageLoading(setPageLoadingState), []);
 
@@ -110,18 +117,18 @@ export default function Footer() {
             <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">Reach Us</h5>
             <ul className="space-y-3 text-sm">
               <li>
-                <a href="tel:+254712261111" className="flex items-center gap-2.5 transition-colors hover:text-white">
-                  <Icon name="phone" className="h-4 w-4 text-[var(--color-gold)]" /> +254 712 261 111
+                <a href={`tel:${phone_tel}`} className="flex items-center gap-2.5 transition-colors hover:text-white">
+                  <Icon name="phone" className="h-4 w-4 text-[var(--color-gold)]" /> {phone_display}
                 </a>
               </li>
               <li>
                 <a
-                  href="https://wa.me/254712261111"
+                  href={`https://wa.me/${whatsapp_number}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-white"
                 >
-                  <Icon name="whatsapp" className="h-4 w-4 text-[var(--color-gold)]" /> WhatsApp: 0712 261 111
+                  <Icon name="whatsapp" className="h-4 w-4 text-[var(--color-gold)]" /> WhatsApp: {phone_display}
                 </a>
               </li>
               <li>
@@ -141,6 +148,22 @@ export default function Footer() {
           <div className="flex items-center gap-5">
             <Link href="/terms" className="transition-colors hover:text-white">Terms &amp; Conditions</Link>
             <Link href="/privacy" className="transition-colors hover:text-white">Privacy Policy</Link>
+            {socialLinks.length > 0 && (
+              <div className="flex items-center gap-3">
+                {socialLinks.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+                  >
+                    <Icon name={s.name} className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

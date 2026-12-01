@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import AdminShell from "@/components/AdminShell";
 import { adminApi } from "@/lib/api";
 
 export default function AdminDashboard() {
@@ -24,7 +23,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <AdminShell>
+    <>
       <h1 className="mb-6 text-3xl">Dashboard</h1>
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
         {cards.map((c) => (
@@ -38,6 +37,6 @@ export default function AdminDashboard() {
         Manage destinations, tours, gallery photos, and incoming enquiries from the navigation above. Changes made
         here are reflected on the public site immediately.
       </p>
-    </AdminShell>
+    </>
   );
 }

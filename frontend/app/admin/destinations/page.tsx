@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi, Destination } from "@/lib/api";
 
 const EMPTY: Partial<Destination> = {
@@ -71,7 +71,7 @@ export default function AdminDestinationsPage() {
   }
 
   return (
-    <AdminShell>
+    <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Destinations</h1>
         <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary !px-5 !py-2.5 !text-sm">
@@ -80,7 +80,7 @@ export default function AdminDestinationsPage() {
       </div>
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : (
         <div className="overflow-x-auto rounded-2xl bg-[var(--color-surface)] shadow-sm">
           <table className="w-full min-w-[640px] text-left text-sm">
@@ -157,7 +157,7 @@ export default function AdminDestinationsPage() {
           </div>
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }
 

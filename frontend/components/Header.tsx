@@ -9,6 +9,7 @@ import Icon from "@/components/Icon";
 import CurrencySwitcher from "@/components/CurrencySwitcher";
 import SiteSearch from "@/components/SiteSearch";
 import NavLinkHint from "@/components/NavLinkHint";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
 const NAV_LINKS = [
   { href: "/", label: "Home", icon: "compass" },
@@ -24,6 +25,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { phone_display, phone_tel } = useSiteSettings();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -123,12 +125,12 @@ export default function Header() {
             <CurrencySwitcher solid={solid} />
           </div>
           <a
-            href="tel:+254712261111"
+            href={`tel:${phone_tel}`}
             className={`hidden items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors duration-300 xl:flex ${
               solid ? "text-[var(--color-ink)]" : "text-white"
             }`}
           >
-            <Icon name="phone" className="h-4 w-4" /> +254 712 261 111
+            <Icon name="phone" className="h-4 w-4" /> {phone_display}
           </a>
           <Link href="/contact" className="btn btn-primary hidden !px-5 !py-2.5 !text-xs whitespace-nowrap sm:inline-flex">
             Plan My Safari
@@ -218,8 +220,8 @@ export default function Header() {
 
               <div className="mt-7 flex items-center justify-between gap-4">
                 <CurrencySwitcher />
-                <a href="tel:+254712261111" className="flex items-center gap-2 text-sm font-medium text-white/85">
-                  <Icon name="phone" className="h-4 w-4" /> +254 712 261 111
+                <a href={`tel:${phone_tel}`} className="flex items-center gap-2 text-sm font-medium text-white/85">
+                  <Icon name="phone" className="h-4 w-4" /> {phone_display}
                 </a>
               </div>
               <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary mt-5 w-full">

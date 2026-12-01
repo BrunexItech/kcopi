@@ -5,7 +5,17 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Destination, Tour, GalleryImage, Enquiry, AdminUser, BlogPost, MediaAsset, NewsletterSubscriber
+from ..models import (
+    Destination,
+    Tour,
+    GalleryImage,
+    Enquiry,
+    AdminUser,
+    BlogPost,
+    MediaAsset,
+    NewsletterSubscriber,
+    SiteSettings,
+)
 from .. import schemas
 from ..auth import get_current_admin
 
@@ -255,3 +265,41 @@ def admin_update_enquiry(enquiry_id: int, payload: schemas.EnquiryUpdate, db: Se
     db.commit()
     db.refresh(enquiry)
     return enquiry
+
+
+@router.delete("/enquiries/{enquiry_id}", status_code=204)
+def admin_delete_enquiry(enquiry_id: int, db: Session = Depends(get_db)):
+    enquiry = db.query(Enquiry).get(enquiry_id)
+    if not enquiry:
+        raise HTTPException(status_code=404, detail="Enquiry not found")
+    db.delete(enquiry)
+    db.commit()
+
+
+# ---------- Site settings ----------
+@router.get("/settings", response_model=schemas.SiteSettingsOut)
+def admin_get_settings(db: Session = Depends(get_db)):
+    settings = db.query(SiteSettings).get(1)
+    if not settings:
+        settings = SiteSettings(id=1)
+        db.add(settings)
+        db.commit()
+        db.refresh(settings)
+    return settings
+
+
+@router.put("/settings", response_model=schemas.SiteSettingsOut)
+def admin_update_settings(payload: schemas.SiteSettingsUpdate, db: Session = Depends(get_db)):
+    settings = db.query(SiteSettings).get(1)
+    if not settings:
+        settings = SiteSettings(id=1)
+        db.add(settings)
+    settings.phone_display = payload.phone_display
+    settings.phone_tel = payload.phone_tel
+    settings.whatsapp_number = payload.whatsapp_number
+    settings.instagram_url = payload.instagram_url
+    settings.tiktok_url = payload.tiktok_url
+    settings.facebook_url = payload.facebook_url
+    db.commit()
+    db.refresh(settings)
+    return settings

@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/admin/media", label: "Media Library" },
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/newsletter", label: "Newsletter" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

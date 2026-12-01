@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LoadingImage from "@/components/LoadingImage";
-import AdminShell from "@/components/AdminShell";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { adminApi, MediaAsset, mediaUrl } from "@/lib/api";
 
 const CATEGORIES = ["promotion", "poster", "general"];
@@ -47,7 +47,7 @@ export default function AdminMediaPage() {
   }
 
   return (
-    <AdminShell>
+    <>
       <h1 className="mb-2 text-3xl">Media Library</h1>
       <p className="mb-6 text-sm text-[var(--color-ink-soft)]">
         Upload posters, banners, and promotional images. Active items marked &ldquo;promotion&rdquo; appear in the
@@ -95,7 +95,7 @@ export default function AdminMediaPage() {
       </div>
 
       {loading ? (
-        <p className="text-[var(--color-ink-soft)]">Loading…</p>
+        <LoadingOverlay />
       ) : items.length === 0 ? (
         <p className="text-[var(--color-ink-soft)]">No media uploaded yet.</p>
       ) : (
@@ -133,6 +133,6 @@ export default function AdminMediaPage() {
           ))}
         </div>
       )}
-    </AdminShell>
+    </>
   );
 }
