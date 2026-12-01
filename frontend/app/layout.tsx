@@ -13,7 +13,7 @@ import ErrorReporter from "@/components/ErrorReporter";
 import { CurrencyProvider } from "@/lib/currency";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
-import { mediaUrl } from "@/lib/api";
+import { api, mediaUrl } from "@/lib/api";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -77,7 +77,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await api.getSettings().catch(() => ({
+    phone_display: "+254 712 261 111",
+    phone_tel: "+254712261111",
+    whatsapp_number: "254712261111",
+    instagram_url: "",
+    tiktok_url: "",
+    facebook_url: "",
+  }));
+  const sameAs = [settings.instagram_url, settings.facebook_url, settings.tiktok_url].filter(Boolean);
+
   return (
     <html
       lang="en"
@@ -92,14 +102,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             url: SITE_URL,
             logo: mediaUrl("/static/img/logo-icon.png"),
             image: mediaUrl("/static/img/hero-home.jpg"),
-            telephone: "+254712261111",
+            telephone: settings.phone_tel,
             email: "kcopi.info@gmail.com",
             address: {
               "@type": "PostalAddress",
               addressLocality: "Narok",
               addressCountry: "KE",
             },
-            sameAs: [],
+            sameAs,
           }}
         />
         <a

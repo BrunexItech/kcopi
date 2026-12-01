@@ -28,13 +28,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [destinations, tours] = await Promise.all([api.getDestinations(), api.getTours()]);
     destinationPages = destinations.map((d) => ({
       url: `${SITE_URL}/destinations/${d.slug}`,
-      lastModified: new Date(),
+      lastModified: new Date(d.updated_at),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     }));
     tourPages = tours.map((t) => ({
       url: `${SITE_URL}/tours/${t.slug}`,
-      lastModified: new Date(),
+      lastModified: new Date(t.updated_at),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     }));

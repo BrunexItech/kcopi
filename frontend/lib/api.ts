@@ -13,6 +13,7 @@ export interface Destination {
   split_image: string;
   cta_image: string;
   tour_count: number;
+  updated_at: string;
 }
 
 export interface ItineraryDay {
@@ -35,6 +36,7 @@ export interface Tour {
   style: string;
   summary: string;
   itinerary: ItineraryDay[];
+  updated_at: string;
 }
 
 export interface GalleryImage {
@@ -73,13 +75,17 @@ export function mediaUrl(path: string): string {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  // `cache: "no-store"` and Next's `next.revalidate` are mutually exclusive —
+  // setting no-store disables ISR outright, so it's only applied when the
+  // caller hasn't opted into a revalidation window.
+  const hasRevalidate = (init as { next?: { revalidate?: number } } | undefined)?.next?.revalidate !== undefined;
   const res = await fetch(`${API_URL}${path}`, {
+    ...(hasRevalidate ? {} : { cache: "no-store" as const }),
     ...init,
     headers: {
       "Content-Type": "application/json",
       ...(init?.headers || {}),
     },
-    cache: "no-store",
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
@@ -127,7 +133,11 @@ export const api = {
   getBlogPosts: () => apiFetch<BlogPost[]>("/api/blog"),
   getBlogPost: (slug: string) => apiFetch<BlogPost>(`/api/blog/${slug}`),
   getPromotions: () => apiFetch<MediaAsset[]>("/api/promotions"),
-  getSettings: () => apiFetch<SiteSettings>("/api/settings"),
+  // Read by RootLayout on every page, so this uses a short revalidation
+  // window instead of no-store — otherwise it would force the entire site
+  // (including static marketing pages) into dynamic rendering just to read
+  // a phone number that rarely changes.
+  getSettings: () => apiFetch<SiteSettings>("/api/settings", { next: { revalidate: 300 } }),
   subscribeNewsletter: (email: string) =>
     apiFetch<{ status: string }>("/api/newsletter", { method: "POST", body: JSON.stringify({ email }) }),
   createEnquiry: (data: {

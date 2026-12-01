@@ -39,6 +39,7 @@ class DestinationUpdate(BaseModel):
 class DestinationOut(DestinationBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    updated_at: datetime
 
 
 # ---------- Tour ----------
@@ -85,6 +86,7 @@ class TourUpdate(BaseModel):
 class TourOut(TourBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    updated_at: datetime
 
 
 # ---------- Gallery ----------
