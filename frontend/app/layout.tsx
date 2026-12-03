@@ -51,27 +51,35 @@ const satisfy = Satisfy({
 });
 
 const DEFAULT_DESCRIPTION =
-  "Kcopi Global: tailor-made Kenya and East Africa safaris across the Maasai Mara, Serengeti, Amboseli and Diani Beach.";
+  "Kcopi Global: Masai Mara safari specialists, with tailor-made Kenya and East Africa safaris across the Maasai Mara, Serengeti, Amboseli and Diani Beach.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Kcopi Global Safaris",
+    default: "Kcopi Global Safaris | Masai Mara Safari Specialists",
     template: "%s | Kcopi Global Safaris",
   },
   description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "Masai Mara safari",
+    "Maasai Mara tours",
+    "Masai Mara safari packages",
+    "Kenya safari",
+    "East Africa safari",
+    "Great Migration safari",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Kcopi Global Safaris",
+    title: "Kcopi Global Safaris | Masai Mara Safari Specialists",
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     images: [{ url: mediaUrl("/static/img/hero-home.jpg"), width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kcopi Global Safaris",
+    title: "Kcopi Global Safaris | Masai Mara Safari Specialists",
     description: DEFAULT_DESCRIPTION,
     images: [mediaUrl("/static/img/hero-home.jpg")],
   },
@@ -108,6 +116,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               "@type": "PostalAddress",
               addressLocality: "Narok",
               addressCountry: "KE",
+            },
+            areaServed: {
+              "@type": "Place",
+              name: "Masai Mara, Kenya",
+            },
+            founder: {
+              "@type": "Person",
+              name: "Stephanie Naserian",
             },
             sameAs,
           }}
