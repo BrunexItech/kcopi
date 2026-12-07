@@ -9,10 +9,10 @@ import { subscribePageLoading } from "@/lib/pageLoadingSignal";
 import { api } from "@/lib/api";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 
-const SOCIAL_BG: Record<"instagram" | "tiktok" | "facebook", string> = {
-  instagram: "bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#962FBF]",
-  tiktok: "bg-black",
-  facebook: "bg-[#1877F2]",
+const SOCIAL_COLOR: Record<"instagram" | "tiktok" | "facebook", string> = {
+  instagram: "text-[#E1306C]",
+  tiktok: "text-white",
+  facebook: "text-[#1877F2]",
 };
 
 function NewsletterForm() {
@@ -103,9 +103,9 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className={`grid h-9 w-9 place-items-center rounded-full text-white shadow-sm transition-transform hover:-translate-y-0.5 ${SOCIAL_BG[s.name]}`}
+                    className={`grid h-9 w-9 place-items-center transition-transform hover:-translate-y-0.5 ${SOCIAL_COLOR[s.name]}`}
                   >
-                    <Icon name={s.name} className="h-4 w-4" />
+                    <Icon name={s.name} className="h-6 w-6" />
                   </a>
                 ))}
               </div>
