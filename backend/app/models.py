@@ -127,3 +127,16 @@ class SiteSettings(Base):
     tiktok_url = Column(String, nullable=False, default="")
     facebook_url = Column(String, nullable=False, default="")
     updated_at = Column(DateTime, default=now_utc, onupdate=now_utc)
+
+
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+
+    # One row per admin browser/device that has enabled push notifications.
+    # endpoint is unique per subscription so re-subscribing the same device
+    # (e.g. after re-enabling) just updates its keys instead of duplicating.
+    id = Column(Integer, primary_key=True, index=True)
+    endpoint = Column(String, unique=True, nullable=False)
+    p256dh = Column(String, nullable=False)
+    auth = Column(String, nullable=False)
+    created_at = Column(DateTime, default=now_utc)

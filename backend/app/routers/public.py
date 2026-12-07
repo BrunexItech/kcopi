@@ -7,6 +7,7 @@ from ..models import Destination, Tour, GalleryImage, Enquiry, BlogPost, MediaAs
 from .. import schemas
 from ..limiter import limiter
 from ..mailer import send_email
+from ..push import send_push_to_admins
 
 ADMIN_EMAIL = "kcopi.info@gmail.com"
 
@@ -126,5 +127,10 @@ def create_enquiry(
         f"Dates: {enquiry.dates or '-'}\n"
         f"Guests: {enquiry.guests or '-'}\n"
         f"Message: {enquiry.message or '-'}\n",
+    )
+    background_tasks.add_task(
+        send_push_to_admins,
+        f"New enquiry from {enquiry.name}",
+        f"{enquiry.destination or 'General enquiry'} · {enquiry.guests or '?'} guest(s)",
     )
     return enquiry

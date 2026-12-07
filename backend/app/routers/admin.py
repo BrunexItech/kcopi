@@ -15,9 +15,11 @@ from ..models import (
     MediaAsset,
     NewsletterSubscriber,
     SiteSettings,
+    PushSubscription,
 )
 from .. import schemas
-from ..auth import get_current_admin
+from ..auth import get_current_admin, hash_password, verify_password
+from ..push import VAPID_PUBLIC_KEY
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(get_current_admin)])
 
@@ -303,3 +305,47 @@ def admin_update_settings(payload: schemas.SiteSettingsUpdate, db: Session = Dep
     db.commit()
     db.refresh(settings)
     return settings
+
+
+# ---------- Account ----------
+@router.put("/account/password", status_code=204)
+def admin_change_password(
+    payload: schemas.ChangePasswordRequest,
+    admin: AdminUser = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, admin.hashed_password):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if len(payload.new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+    admin.hashed_password = hash_password(payload.new_password)
+    db.commit()
+
+
+# ---------- Push notifications ----------
+@router.get("/push/vapid-public-key")
+def admin_get_vapid_public_key():
+    return {"public_key": VAPID_PUBLIC_KEY}
+
+
+@router.post("/push/subscribe", status_code=204)
+def admin_push_subscribe(payload: schemas.PushSubscriptionCreate, db: Session = Depends(get_db)):
+    existing = db.query(PushSubscription).filter(PushSubscription.endpoint == payload.endpoint).first()
+    if existing:
+        existing.p256dh = payload.keys.p256dh
+        existing.auth = payload.keys.auth
+    else:
+        db.add(
+            PushSubscription(
+                endpoint=payload.endpoint,
+                p256dh=payload.keys.p256dh,
+                auth=payload.keys.auth,
+            )
+        )
+    db.commit()
+
+
+@router.delete("/push/subscribe", status_code=204)
+def admin_push_unsubscribe(payload: schemas.PushUnsubscribeRequest, db: Session = Depends(get_db)):
+    db.query(PushSubscription).filter(PushSubscription.endpoint == payload.endpoint).delete()
+    db.commit()
