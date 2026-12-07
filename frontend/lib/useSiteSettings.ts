@@ -21,7 +21,8 @@ export function useSiteSettings(): SiteSettings {
   const [settings, setSettings] = useState<SiteSettings>(cached || DEFAULTS);
 
   useEffect(() => {
-    if (cached) return;
+    // Always refetch on mount — a stale module-level cache from earlier in
+    // the browser session must never shadow a change an admin just made.
     api
       .getSettings()
       .then((data) => {

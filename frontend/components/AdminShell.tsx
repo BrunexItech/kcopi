@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import NotificationBell from "@/components/NotificationBell";
 import { adminApi } from "@/lib/api";
 
 const LINKS = [
@@ -54,15 +55,18 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               ))}
             </nav>
           </div>
-          <button
-            onClick={() => {
-              adminApi.logout();
-              router.replace("/admin/login");
-            }}
-            className="rounded-full border border-white/30 px-4 py-1.5 text-sm"
-          >
-            Log out
-          </button>
+          <div className="flex items-center gap-5">
+            <NotificationBell />
+            <button
+              onClick={() => {
+                adminApi.logout();
+                router.replace("/admin/login");
+              }}
+              className="rounded-full border border-white/30 px-4 py-1.5 text-sm"
+            >
+              Log out
+            </button>
+          </div>
         </div>
         <nav className="flex gap-5 overflow-x-auto px-6 pb-3 sm:hidden">
           {LINKS.map((l) => (

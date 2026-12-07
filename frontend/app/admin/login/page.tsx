@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import PasswordField from "@/components/PasswordField";
 import { adminApi } from "@/lib/api";
 
 export default function AdminLoginPage() {
@@ -42,16 +43,7 @@ export default function AdminLoginPage() {
               className="rounded-lg border border-[var(--color-line)] px-4 py-3"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-bold">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="rounded-lg border border-[var(--color-line)] px-4 py-3"
-            />
-          </div>
+          <PasswordField label="Password" value={password} onChange={setPassword} required autoComplete="current-password" />
         </div>
 
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}

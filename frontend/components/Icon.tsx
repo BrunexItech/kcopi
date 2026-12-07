@@ -26,7 +26,10 @@ type IconName =
   | "search"
   | "instagram"
   | "tiktok"
-  | "facebook";
+  | "facebook"
+  | "eye"
+  | "eye-off"
+  | "bell";
 
 // A single small, consistent stroke-icon set so nothing on the site needs an
 // emoji — every icon shares the same viewBox, weight and line style.
@@ -228,6 +231,28 @@ export default function Icon({ name, className = "h-5 w-5" }: { name: IconName; 
       return (
         <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
           <path d="M14 22v-8.4h2.8l.4-3.3H14V8.1c0-.95.26-1.6 1.63-1.6H17.3V3.5c-.3-.04-1.3-.12-2.46-.12-2.44 0-4.1 1.49-4.1 4.22v2.36H8v3.3h2.74V22H14Z" />
+        </svg>
+      );
+    case "eye":
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...stroke}>
+          <path d="M2.5 12S5.8 5.5 12 5.5 21.5 12 21.5 12 18.2 18.5 12 18.5 2.5 12 2.5 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case "eye-off":
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...stroke}>
+          <path d="M3 3l18 18" />
+          <path d="M10.6 5.6A10.6 10.6 0 0 1 12 5.5c6.2 0 9.5 6.5 9.5 6.5a14.3 14.3 0 0 1-3.5 4.3M7.4 7.4A14 14 0 0 0 2.5 12S5.8 18.5 12 18.5a9.8 9.8 0 0 0 3.4-.6" />
+          <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+        </svg>
+      );
+    case "bell":
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...stroke}>
+          <path d="M6 9.5a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6.3H4c.5-.8 2-2.3 2-6.3Z" />
+          <path d="M10 19.5a2 2 0 0 0 4 0" />
         </svg>
       );
     default:

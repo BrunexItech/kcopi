@@ -291,4 +291,16 @@ export const adminApi = {
   getSettings: () => adminFetch<SiteSettings>("/api/admin/settings"),
   updateSettings: (data: SiteSettings) =>
     adminFetch<SiteSettings>("/api/admin/settings", { method: "PUT", body: JSON.stringify(data) }),
+
+  changePassword: (currentPassword: string, newPassword: string) =>
+    adminFetch<void>("/api/admin/account/password", {
+      method: "PUT",
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    }),
+
+  getVapidPublicKey: () => adminFetch<{ public_key: string }>("/api/admin/push/vapid-public-key"),
+  pushSubscribe: (sub: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    adminFetch<void>("/api/admin/push/subscribe", { method: "POST", body: JSON.stringify(sub) }),
+  pushUnsubscribe: (endpoint: string) =>
+    adminFetch<void>("/api/admin/push/subscribe", { method: "DELETE", body: JSON.stringify({ endpoint }) }),
 };

@@ -1,8 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import Icon from "@/components/Icon";
+import PasswordField from "@/components/PasswordField";
 import { adminApi, SiteSettings } from "@/lib/api";
+import {
+  disablePushNotifications,
+  enablePushNotifications,
+  getPushSubscriptionStatus,
+  isPushSupported,
+} from "@/lib/push";
+
+type Status = { type: "success" | "error"; text: string } | null;
+
+function StatusBanner({ status }: { status: Status }) {
+  if (!status) return null;
+  return (
+    <div
+      className={`mt-5 flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium ${
+        status.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
+      }`}
+    >
+      {status.type === "success" ? (
+        <Icon name="check" className="h-5 w-5 flex-shrink-0" />
+      ) : (
+        <span className="flex-shrink-0 text-base leading-none">⚠</span>
+      )}
+      <span>{status.text}</span>
+    </div>
+  );
+}
+
+function extractDetail(err: unknown, fallback: string): string {
+  if (err instanceof Error) {
+    const match = err.message.match(/"detail":"([^"]+)"/);
+    if (match) return match[1];
+  }
+  return fallback;
+}
 
 const EMPTY: SiteSettings = {
   phone_display: "",
@@ -17,26 +53,107 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<Status>(null);
+  const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<Status>(null);
+  const passwordDismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [pushStatus, setPushStatus] = useState<"subscribed" | "unsubscribed" | "unsupported" | "loading">("loading");
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushMessage, setPushMessage] = useState<Status>(null);
+  const pushDismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     adminApi
       .getSettings()
       .then(setSettings)
       .finally(() => setLoading(false));
+    getPushSubscriptionStatus().then(setPushStatus);
+    return () => {
+      if (dismissTimer.current) clearTimeout(dismissTimer.current);
+      if (passwordDismissTimer.current) clearTimeout(passwordDismissTimer.current);
+      if (pushDismissTimer.current) clearTimeout(pushDismissTimer.current);
+    };
   }, []);
+
+  function flashPush(next: Status) {
+    setPushMessage(next);
+    if (pushDismissTimer.current) clearTimeout(pushDismissTimer.current);
+    pushDismissTimer.current = setTimeout(() => setPushMessage(null), 4000);
+  }
+
+  async function handleTogglePush() {
+    setPushBusy(true);
+    setPushMessage(null);
+    try {
+      if (pushStatus === "subscribed") {
+        await disablePushNotifications();
+        setPushStatus("unsubscribed");
+        flashPush({ type: "success", text: "Push notifications turned off on this device." });
+      } else {
+        await enablePushNotifications();
+        setPushStatus("subscribed");
+        flashPush({ type: "success", text: "Push notifications are on — you'll get an alert here when a new enquiry comes in." });
+      }
+    } catch (err) {
+      flashPush({ type: "error", text: err instanceof Error ? err.message : "Could not update notification settings." });
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  function flash(next: Status) {
+    setStatus(next);
+    if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    dismissTimer.current = setTimeout(() => setStatus(null), 4000);
+  }
+
+  function flashPassword(next: Status) {
+    setPasswordStatus(next);
+    if (passwordDismissTimer.current) clearTimeout(passwordDismissTimer.current);
+    passwordDismissTimer.current = setTimeout(() => setPasswordStatus(null), 4000);
+  }
 
   async function handleSave() {
     setSaving(true);
-    setMessage("");
+    setStatus(null);
     try {
       const updated = await adminApi.updateSettings(settings);
       setSettings(updated);
-      setMessage("Saved — changes are live on the site now.");
+      flash({ type: "success", text: "Saved! Your changes are already live on the site." });
     } catch {
-      setMessage("Could not save. Please try again.");
+      flash({ type: "error", text: "Something went wrong — your changes were not saved. Please try again." });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleChangePassword() {
+    setPasswordStatus(null);
+    if (newPassword.length < 8) {
+      flashPassword({ type: "error", text: "New password must be at least 8 characters." });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      flashPassword({ type: "error", text: "New password and confirmation don't match." });
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await adminApi.changePassword(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      flashPassword({ type: "success", text: "Password changed successfully." });
+    } catch (err) {
+      flashPassword({ type: "error", text: extractDetail(err, "Could not change password. Please try again.") });
+    } finally {
+      setChangingPassword(false);
     }
   }
 
@@ -94,13 +211,91 @@ export default function AdminSettingsPage() {
           />
         </div>
 
-        {message && <p className="mt-5 text-sm text-[var(--color-accent-dark)]">{message}</p>}
+        <StatusBanner status={status} />
 
         <div className="mt-6 flex justify-end">
           <button onClick={handleSave} disabled={saving} className="btn btn-primary !px-6 !py-2.5">
             {saving ? "Saving…" : "Save Changes"}
           </button>
         </div>
+      </div>
+
+      <div className="mt-8 max-w-2xl rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
+        <h2 className="mb-1 text-lg font-semibold">Change Password</h2>
+        <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+          Update the password used to sign in to this admin panel.
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <PasswordField
+            label="Current Password"
+            value={currentPassword}
+            onChange={setCurrentPassword}
+            autoComplete="current-password"
+            className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
+          />
+          <div />
+          <PasswordField
+            label="New Password"
+            value={newPassword}
+            onChange={setNewPassword}
+            autoComplete="new-password"
+            className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
+          />
+          <PasswordField
+            label="Confirm New Password"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            autoComplete="new-password"
+            className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
+          />
+        </div>
+
+        <StatusBanner status={passwordStatus} />
+
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={handleChangePassword}
+            disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}
+            className="btn btn-primary !px-6 !py-2.5 disabled:opacity-60"
+          >
+            {changingPassword ? "Updating…" : "Update Password"}
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-8 max-w-2xl rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
+        <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+          <Icon name="bell" className="h-5 w-5" />
+          Push Notifications
+        </h2>
+        <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+          Get an alert on this device the moment someone submits an enquiry on the site — even if this tab isn&apos;t
+          open. Turn this on separately on every phone or computer you want alerts on.
+        </p>
+
+        {pushStatus === "unsupported" ? (
+          <p className="text-sm text-[var(--color-ink-soft)]">
+            This browser doesn&apos;t support push notifications. Try Chrome, Edge, or Safari on iOS 16.4+, and make
+            sure the site is installed/added to your home screen if on a phone.
+          </p>
+        ) : (
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-[var(--color-bg-alt)] px-4 py-3.5">
+            <span className="text-sm font-medium">
+              {pushStatus === "loading" ? "Checking…" : pushStatus === "subscribed" ? "Enabled on this device" : "Off on this device"}
+            </span>
+            <button
+              onClick={handleTogglePush}
+              disabled={pushBusy || pushStatus === "loading"}
+              className={`btn !px-5 !py-2 text-sm disabled:opacity-60 ${
+                pushStatus === "subscribed" ? "btn-outline" : "btn-primary"
+              }`}
+            >
+              {pushBusy ? "Please wait…" : pushStatus === "subscribed" ? "Turn Off" : "Turn On"}
+            </button>
+          </div>
+        )}
+
+        <StatusBanner status={pushMessage} />
       </div>
     </>
   );
