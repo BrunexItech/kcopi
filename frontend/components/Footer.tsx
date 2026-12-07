@@ -9,6 +9,12 @@ import { subscribePageLoading } from "@/lib/pageLoadingSignal";
 import { api } from "@/lib/api";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 
+const SOCIAL_BG: Record<"instagram" | "tiktok" | "facebook", string> = {
+  instagram: "bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#962FBF]",
+  tiktok: "bg-black",
+  facebook: "bg-[#1877F2]",
+};
+
 function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -88,6 +94,22 @@ export default function Footer() {
               Kenya-based safari specialists crafting tailor-made journeys across East Africa, from the Maasai Mara
               and Serengeti to Amboseli and beyond.
             </p>
+            {socialLinks.length > 0 && (
+              <div className="mt-5 flex items-center gap-3">
+                {socialLinks.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className={`grid h-9 w-9 place-items-center rounded-full text-white shadow-sm transition-transform hover:-translate-y-0.5 ${SOCIAL_BG[s.name]}`}
+                  >
+                    <Icon name={s.name} className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -148,22 +170,6 @@ export default function Footer() {
           <div className="flex items-center gap-5">
             <Link href="/terms" className="transition-colors hover:text-white">Terms &amp; Conditions</Link>
             <Link href="/privacy" className="transition-colors hover:text-white">Privacy Policy</Link>
-            {socialLinks.length > 0 && (
-              <div className="flex items-center gap-3">
-                {socialLinks.map((s) => (
-                  <a
-                    key={s.name}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                    className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-                  >
-                    <Icon name={s.name} className="h-4 w-4" />
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       </div>
