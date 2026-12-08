@@ -86,6 +86,16 @@ def _make_qr(target_url: str, size: int) -> Image.Image:
     return qr_img.resize((size, size), Image.NEAREST)
 
 
+def make_standalone_qr(target_url: str, size: int = 900) -> bytes:
+    """Returns PNG bytes for just the QR code, linking to `target_url`, with
+    no poster artwork around it — for admins who want the code on its own.
+    """
+    qr_img = _make_qr(target_url, size)
+    buf = io.BytesIO()
+    qr_img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def overlay_qr(image_bytes: bytes, target_url: str) -> bytes:
     """Takes an admin-supplied poster image and pastes a scannable QR code,
     linking to `target_url`. If the poster has a blank box reserved for it,

@@ -333,6 +333,12 @@ export const adminApi = {
     return res.blob();
   },
 
+  generateQrCode: async (): Promise<Blob> => {
+    const res = await fetch(`${API_URL}/api/admin/poster/qr-code`, { headers: { ...authHeaders() } });
+    if (!res.ok) throw new Error("Failed to generate QR code");
+    return res.blob();
+  },
+
   replacePosterTemplate: async (file: File): Promise<void> => {
     const form = new FormData();
     form.append("file", file);

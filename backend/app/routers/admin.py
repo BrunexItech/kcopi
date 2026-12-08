@@ -22,7 +22,7 @@ from ..models import (
 from .. import schemas
 from ..auth import get_current_admin, hash_password, verify_password
 from ..mailer import send_email
-from ..poster import overlay_qr
+from ..poster import overlay_qr, make_standalone_qr
 from ..push import VAPID_PUBLIC_KEY
 
 SITE_URL = os.environ.get("SITE_URL", "https://kcopi.com")
@@ -430,12 +430,16 @@ def admin_dashboard_stats(db: Session = Depends(get_db)):
 DEFAULT_POSTER_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "static", "img", "poster-template.png")
 
 
-@router.get("/poster")
-def admin_generate_poster(db: Session = Depends(get_db)):
+def _poster_target_url(db: Session) -> str:
     settings = db.query(SiteSettings).get(1)
     # Once a Google Business Profile review link is set, the QR goes straight
     # there; until then it falls back to the on-site /connect page.
-    target_url = (settings.google_review_url if settings and settings.google_review_url else None) or f"{SITE_URL}/connect"
+    return (settings.google_review_url if settings and settings.google_review_url else None) or f"{SITE_URL}/connect"
+
+
+@router.get("/poster")
+def admin_generate_poster(db: Session = Depends(get_db)):
+    target_url = _poster_target_url(db)
     with open(DEFAULT_POSTER_PATH, "rb") as f:
         image_bytes = f.read()
     png = overlay_qr(image_bytes, target_url)
@@ -443,6 +447,17 @@ def admin_generate_poster(db: Session = Depends(get_db)):
         content=png,
         media_type="image/png",
         headers={"Content-Disposition": 'attachment; filename="kcopi-global-poster.png"'},
+    )
+
+
+@router.get("/poster/qr-code")
+def admin_generate_qr_code(db: Session = Depends(get_db)):
+    target_url = _poster_target_url(db)
+    png = make_standalone_qr(target_url)
+    return Response(
+        content=png,
+        media_type="image/png",
+        headers={"Content-Disposition": 'attachment; filename="kcopi-global-qr-code.png"'},
     )
 
 
