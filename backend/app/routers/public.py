@@ -9,7 +9,7 @@ from ..limiter import limiter
 from ..mailer import send_email
 from ..push import send_push_to_admins
 
-ADMIN_EMAIL = "kcopi.info@gmail.com"
+ADMIN_EMAIL = "kcopiglobal@gmail.com"
 
 router = APIRouter(prefix="/api", tags=["public"])
 

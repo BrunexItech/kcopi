@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
-VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "mailto:kcopi.info@gmail.com")
+VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "mailto:info@kcopi.com")
 
 
 def send_push_to_admins(title: str, body: str, url: str = "/admin/enquiries") -> None:

@@ -42,7 +42,7 @@ export default async function ContactPage() {
               {(
                 [
                   ["phone", "Call / WhatsApp", settings.phone_display, `tel:${settings.phone_tel}`],
-                  ["mail", "Email", "kcopi.info@gmail.com", "mailto:kcopi.info@gmail.com"],
+                  ["mail", "Email", "info@kcopi.com", "mailto:info@kcopi.com"],
                   ["map-pin", "Office", "P.O Box 363, Narok, Kenya", null],
                   ["clock", "Response Time", "Within 24 hours, 7 days a week", null],
                 ] as const

@@ -111,7 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             logo: mediaUrl("/static/img/logo-icon.png"),
             image: mediaUrl("/static/img/hero-home.jpg"),
             telephone: settings.phone_tel,
-            email: "kcopi.info@gmail.com",
+            email: "info@kcopi.com",
             address: {
               "@type": "PostalAddress",
               addressLocality: "Narok",
