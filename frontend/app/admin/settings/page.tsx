@@ -136,139 +136,160 @@ export default function AdminSettingsPage() {
     <>
       <h1 className="mb-6 text-3xl">Site Settings</h1>
 
-      <div className="max-w-2xl rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
-        <h2 className="mb-1 text-lg font-semibold">Contact Number</h2>
-        <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
-          Shown across the header, footer and contact page, and used for the WhatsApp chat button.
-        </p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field
-            label="Display Phone (e.g. +254 712 261 111)"
-            value={settings.phone_display}
-            onChange={(v) => setSettings({ ...settings, phone_display: v })}
-          />
-          <Field
-            label="Tel Link (e.g. +254712261111)"
-            value={settings.phone_tel}
-            onChange={(v) => setSettings({ ...settings, phone_tel: v })}
-          />
-          <Field
-            label="WhatsApp Number (e.g. 254712261111)"
-            value={settings.whatsapp_number}
-            onChange={(v) => setSettings({ ...settings, whatsapp_number: v })}
-          />
-        </div>
+      <div className="grid gap-6 lg:grid-cols-5 lg:items-start">
+        <div className="space-y-6 lg:col-span-3">
+          <div className="rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
+            <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+              <Icon name="phone" className="h-5 w-5 text-[var(--color-accent)]" />
+              Contact Number
+            </h2>
+            <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+              Shown across the header, footer and contact page, and used for the WhatsApp chat button.
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field
+                label="Display Phone (e.g. +254 712 261 111)"
+                value={settings.phone_display}
+                onChange={(v) => setSettings({ ...settings, phone_display: v })}
+              />
+              <Field
+                label="Tel Link (e.g. +254712261111)"
+                value={settings.phone_tel}
+                onChange={(v) => setSettings({ ...settings, phone_tel: v })}
+              />
+              <Field
+                label="WhatsApp Number (e.g. 254712261111)"
+                value={settings.whatsapp_number}
+                onChange={(v) => setSettings({ ...settings, whatsapp_number: v })}
+                icon="whatsapp"
+              />
+            </div>
 
-        <h2 className="mb-1 mt-8 text-lg font-semibold">Social Media</h2>
-        <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
-          Paste the full profile link for each platform. Leave blank to hide that icon from the footer.
-        </p>
-        <div className="grid grid-cols-1 gap-4">
-          <Field
-            label="Instagram URL"
-            value={settings.instagram_url}
-            onChange={(v) => setSettings({ ...settings, instagram_url: v })}
-            placeholder="https://instagram.com/kcopiglobal"
-          />
-          <Field
-            label="TikTok URL"
-            value={settings.tiktok_url}
-            onChange={(v) => setSettings({ ...settings, tiktok_url: v })}
-            placeholder="https://tiktok.com/@kcopiglobal"
-          />
-          <Field
-            label="Facebook URL"
-            value={settings.facebook_url}
-            onChange={(v) => setSettings({ ...settings, facebook_url: v })}
-            placeholder="https://facebook.com/kcopiglobal"
-          />
-        </div>
+            <div className="my-8 h-px bg-[var(--color-line)]" />
 
-        <StatusBanner status={status} />
+            <h2 className="mb-1 text-lg font-semibold">Social Media</h2>
+            <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+              Paste the full profile link for each platform. Leave blank to hide that icon from the footer.
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field
+                label="Instagram URL"
+                value={settings.instagram_url}
+                onChange={(v) => setSettings({ ...settings, instagram_url: v })}
+                placeholder="https://instagram.com/kcopiglobal"
+                icon="instagram"
+              />
+              <Field
+                label="TikTok URL"
+                value={settings.tiktok_url}
+                onChange={(v) => setSettings({ ...settings, tiktok_url: v })}
+                placeholder="https://tiktok.com/@kcopiglobal"
+                icon="tiktok"
+              />
+              <Field
+                label="Facebook URL"
+                value={settings.facebook_url}
+                onChange={(v) => setSettings({ ...settings, facebook_url: v })}
+                placeholder="https://facebook.com/kcopiglobal"
+                icon="facebook"
+              />
+            </div>
 
-        <div className="mt-6 flex justify-end">
-          <button onClick={handleSave} disabled={saving} className="btn btn-primary !px-6 !py-2.5">
-            {saving ? "Saving…" : "Save Changes"}
-          </button>
-        </div>
-      </div>
+            <StatusBanner status={status} />
 
-      <div className="mt-8 max-w-2xl rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
-        <h2 className="mb-1 text-lg font-semibold">Change Password</h2>
-        <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
-          Update the password used to sign in to this admin panel.
-        </p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <PasswordField
-            label="Current Password"
-            value={currentPassword}
-            onChange={setCurrentPassword}
-            autoComplete="current-password"
-            className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
-          />
-          <div />
-          <PasswordField
-            label="New Password"
-            value={newPassword}
-            onChange={setNewPassword}
-            autoComplete="new-password"
-            className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
-          />
-          <PasswordField
-            label="Confirm New Password"
-            value={confirmPassword}
-            onChange={setConfirmPassword}
-            autoComplete="new-password"
-            className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
-          />
-        </div>
-
-        <StatusBanner status={passwordStatus} />
-
-        <div className="mt-6 flex justify-end">
-          <button
-            onClick={handleChangePassword}
-            disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}
-            className="btn btn-primary !px-6 !py-2.5 disabled:opacity-60"
-          >
-            {changingPassword ? "Updating…" : "Update Password"}
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-8 max-w-2xl rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
-        <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
-          <Icon name="bell" className="h-5 w-5" />
-          Push Notifications
-        </h2>
-        <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
-          Get an alert on this device the moment someone submits an enquiry on the site — even if this tab isn&apos;t
-          open. Turn this on separately on every phone or computer you want alerts on.
-        </p>
-
-        {pushStatus === "unsupported" ? (
-          <p className="text-sm text-[var(--color-ink-soft)]">
-            This browser doesn&apos;t support push notifications. Try Chrome, Edge, or Safari on iOS 16.4+, and make
-            sure the site is installed/added to your home screen if on a phone.
-          </p>
-        ) : (
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-[var(--color-bg-alt)] px-4 py-3.5">
-            <span className="text-sm font-medium">
-              {pushStatus === "loading" ? "Checking…" : pushStatus === "subscribed" ? "Enabled on this device" : "Off on this device"}
-            </span>
-            <button
-              onClick={handleTogglePush}
-              disabled={pushBusy || pushStatus === "loading"}
-              className={`btn !px-5 !py-2 text-sm disabled:opacity-60 ${
-                pushStatus === "subscribed" ? "btn-outline" : "btn-primary"
-              }`}
-            >
-              {pushBusy ? "Please wait…" : pushStatus === "subscribed" ? "Turn Off" : "Turn On"}
-            </button>
+            <div className="mt-6 flex justify-end">
+              <button onClick={handleSave} disabled={saving} className="btn btn-primary !px-6 !py-2.5">
+                {saving ? "Saving…" : "Save Changes"}
+              </button>
+            </div>
           </div>
-        )}
+        </div>
 
-        <StatusBanner status={pushMessage} />
+        <div className="space-y-6 lg:col-span-2">
+          <div className="rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
+            <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+              <Icon name="shield" className="h-5 w-5 text-[var(--color-accent)]" />
+              Change Password
+            </h2>
+            <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+              Update the password used to sign in to this admin panel.
+            </p>
+            <div className="grid grid-cols-1 gap-4">
+              <PasswordField
+                label="Current Password"
+                value={currentPassword}
+                onChange={setCurrentPassword}
+                autoComplete="current-password"
+                className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
+              />
+              <PasswordField
+                label="New Password"
+                value={newPassword}
+                onChange={setNewPassword}
+                autoComplete="new-password"
+                className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
+              />
+              <PasswordField
+                label="Confirm New Password"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                autoComplete="new-password"
+                className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2.5 pr-11"
+              />
+            </div>
+
+            <StatusBanner status={passwordStatus} />
+
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={handleChangePassword}
+                disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}
+                className="btn btn-primary !px-6 !py-2.5 disabled:opacity-60"
+              >
+                {changingPassword ? "Updating…" : "Update Password"}
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
+            <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+              <Icon name="bell" className="h-5 w-5" />
+              Push Notifications
+            </h2>
+            <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+              Get an alert on this device the moment someone submits an enquiry on the site — even if this tab
+              isn&apos;t open. Turn this on separately on every phone or computer you want alerts on.
+            </p>
+
+            {pushStatus === "unsupported" ? (
+              <p className="text-sm text-[var(--color-ink-soft)]">
+                This browser doesn&apos;t support push notifications. Try Chrome, Edge, or Safari on iOS 16.4+, and
+                make sure the site is installed/added to your home screen if on a phone.
+              </p>
+            ) : (
+              <div className="flex items-center justify-between gap-4 rounded-xl bg-[var(--color-bg-alt)] px-4 py-3.5">
+                <span className="text-sm font-medium">
+                  {pushStatus === "loading"
+                    ? "Checking…"
+                    : pushStatus === "subscribed"
+                      ? "Enabled on this device"
+                      : "Off on this device"}
+                </span>
+                <button
+                  onClick={handleTogglePush}
+                  disabled={pushBusy || pushStatus === "loading"}
+                  className={`btn !px-5 !py-2 text-sm disabled:opacity-60 ${
+                    pushStatus === "subscribed" ? "btn-outline" : "btn-primary"
+                  }`}
+                >
+                  {pushBusy ? "Please wait…" : pushStatus === "subscribed" ? "Turn Off" : "Turn On"}
+                </button>
+              </div>
+            )}
+
+            <StatusBanner status={pushMessage} />
+          </div>
+        </div>
       </div>
     </>
   );
@@ -279,21 +300,32 @@ function Field({
   value,
   onChange,
   placeholder,
+  icon,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  icon?: "whatsapp" | "instagram" | "tiktok" | "facebook";
 }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">{label}</label>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
-      />
+      <div className="relative">
+        {icon && (
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+            <Icon name={icon} className="h-4 w-4 text-[var(--color-ink-soft)]" />
+          </span>
+        )}
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`w-full rounded-lg border border-[var(--color-line)] py-2.5 pr-3 focus:border-[var(--color-accent)] focus:outline-none ${
+            icon ? "pl-10" : "pl-3"
+          }`}
+        />
+      </div>
     </div>
   );
 }
