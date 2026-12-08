@@ -124,7 +124,7 @@ export default function TourDetailContent({
               <b className="font-[var(--font-display)] text-3xl text-[var(--color-primary-dark)]">
                 <PriceTag usdAmount={tour.price_usd} />
               </b>
-              <span className="text-[var(--color-ink-soft)]">/ person</span>
+              <span className="text-[var(--color-ink-soft)]">/ {t("per_person")}</span>
             </div>
             <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{t("based_on_occupancy")}</p>
             <hr className="my-5 border-[var(--color-line)]" />

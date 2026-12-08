@@ -4,7 +4,7 @@ import Link from "next/link";
 import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { BlogPost, mediaUrl } from "@/lib/api";
-import { useLanguage } from "@/lib/i18n";
+import { dateLocale, useLanguage } from "@/lib/i18n";
 
 const CATEGORY_LABEL_KEY: Record<string, "trip_planning" | "travel_guide"> = {
   planning: "trip_planning",
@@ -16,12 +16,10 @@ function readTime(body: string): number {
   return Math.max(1, Math.round(words / 200));
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
-
 export default function BlogCard({ post }: { post: BlogPost }) {
-  const { t, tn } = useLanguage();
+  const { t, tn, lang } = useLanguage();
+  const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(dateLocale(lang), { month: "long", day: "numeric", year: "numeric" });
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
       <div className="relative aspect-[16/10] overflow-hidden">

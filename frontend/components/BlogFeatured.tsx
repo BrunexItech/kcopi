@@ -7,7 +7,7 @@ import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { BlogPost, mediaUrl } from "@/lib/api";
 import { isIntroDismissed, subscribeIntroDismissed } from "@/lib/introSignal";
-import { useLanguage } from "@/lib/i18n";
+import { dateLocale, useLanguage } from "@/lib/i18n";
 
 const CATEGORY_LABEL_KEY: Record<string, "trip_planning" | "travel_guide"> = {
   planning: "trip_planning",
@@ -19,12 +19,10 @@ function readTime(body: string): number {
   return Math.max(1, Math.round(words / 200));
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
-
 export default function BlogFeatured({ post }: { post: BlogPost }) {
-  const { t, tn } = useLanguage();
+  const { t, tn, lang } = useLanguage();
+  const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(dateLocale(lang), { month: "long", day: "numeric", year: "numeric" });
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imageY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);

@@ -12,9 +12,11 @@ from slowapi.errors import RateLimitExceeded
 from .database import Base, engine, run_light_migrations
 from .limiter import limiter
 from .routers import public, admin, auth_router, fx
+from .translate import backfill_translations_async
 
 Base.metadata.create_all(bind=engine)
 run_light_migrations()
+backfill_translations_async()
 
 app = FastAPI(title="Kcopi Global API", version="1.0.0")
 

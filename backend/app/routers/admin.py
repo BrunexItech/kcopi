@@ -21,9 +21,11 @@ from ..models import (
 )
 from .. import schemas
 from ..auth import get_current_admin, hash_password, verify_password
+from ..i18n import DESTINATION_FIELDS, TOUR_FIELDS, BLOG_FIELDS
 from ..mailer import send_email
 from ..poster import overlay_qr, make_standalone_qr
 from ..push import VAPID_PUBLIC_KEY
+from ..translate import auto_translate_in_background
 
 SITE_URL = os.environ.get("SITE_URL", "https://kcopi.com")
 
@@ -54,18 +56,19 @@ def admin_list_destinations(db: Session = Depends(get_db)):
 
 
 @router.post("/destinations", response_model=schemas.DestinationOut, status_code=201)
-def admin_create_destination(payload: schemas.DestinationCreate, db: Session = Depends(get_db)):
+def admin_create_destination(payload: schemas.DestinationCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     if db.query(Destination).filter(Destination.slug == payload.slug).first():
         raise HTTPException(status_code=400, detail="Slug already exists")
     dest = Destination(**payload.model_dump())
     db.add(dest)
     db.commit()
     db.refresh(dest)
+    background_tasks.add_task(auto_translate_in_background, Destination, dest.id, DESTINATION_FIELDS)
     return dest
 
 
 @router.patch("/destinations/{dest_id}", response_model=schemas.DestinationOut)
-def admin_update_destination(dest_id: int, payload: schemas.DestinationUpdate, db: Session = Depends(get_db)):
+def admin_update_destination(dest_id: int, payload: schemas.DestinationUpdate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     dest = db.query(Destination).get(dest_id)
     if not dest:
         raise HTTPException(status_code=404, detail="Destination not found")
@@ -73,6 +76,7 @@ def admin_update_destination(dest_id: int, payload: schemas.DestinationUpdate, d
         setattr(dest, k, v)
     db.commit()
     db.refresh(dest)
+    background_tasks.add_task(auto_translate_in_background, Destination, dest.id, DESTINATION_FIELDS)
     return dest
 
 
@@ -92,7 +96,7 @@ def admin_list_tours(db: Session = Depends(get_db)):
 
 
 @router.post("/tours", response_model=schemas.TourOut, status_code=201)
-def admin_create_tour(payload: schemas.TourCreate, db: Session = Depends(get_db)):
+def admin_create_tour(payload: schemas.TourCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     if db.query(Tour).filter(Tour.slug == payload.slug).first():
         raise HTTPException(status_code=400, detail="Slug already exists")
     data = payload.model_dump()
@@ -101,11 +105,12 @@ def admin_create_tour(payload: schemas.TourCreate, db: Session = Depends(get_db)
     db.add(tour)
     db.commit()
     db.refresh(tour)
+    background_tasks.add_task(auto_translate_in_background, Tour, tour.id, TOUR_FIELDS)
     return tour
 
 
 @router.patch("/tours/{tour_id}", response_model=schemas.TourOut)
-def admin_update_tour(tour_id: int, payload: schemas.TourUpdate, db: Session = Depends(get_db)):
+def admin_update_tour(tour_id: int, payload: schemas.TourUpdate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     tour = db.query(Tour).get(tour_id)
     if not tour:
         raise HTTPException(status_code=404, detail="Tour not found")
@@ -116,6 +121,7 @@ def admin_update_tour(tour_id: int, payload: schemas.TourUpdate, db: Session = D
         setattr(tour, k, v)
     db.commit()
     db.refresh(tour)
+    background_tasks.add_task(auto_translate_in_background, Tour, tour.id, TOUR_FIELDS)
     return tour
 
 
@@ -176,18 +182,19 @@ def admin_list_blog_posts(db: Session = Depends(get_db)):
 
 
 @router.post("/blog", response_model=schemas.BlogPostOut, status_code=201)
-def admin_create_blog_post(payload: schemas.BlogPostCreate, db: Session = Depends(get_db)):
+def admin_create_blog_post(payload: schemas.BlogPostCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     if db.query(BlogPost).filter(BlogPost.slug == payload.slug).first():
         raise HTTPException(status_code=400, detail="Slug already exists")
     post = BlogPost(**payload.model_dump())
     db.add(post)
     db.commit()
     db.refresh(post)
+    background_tasks.add_task(auto_translate_in_background, BlogPost, post.id, BLOG_FIELDS)
     return post
 
 
 @router.patch("/blog/{post_id}", response_model=schemas.BlogPostOut)
-def admin_update_blog_post(post_id: int, payload: schemas.BlogPostUpdate, db: Session = Depends(get_db)):
+def admin_update_blog_post(post_id: int, payload: schemas.BlogPostUpdate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     post = db.query(BlogPost).get(post_id)
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
@@ -195,6 +202,7 @@ def admin_update_blog_post(post_id: int, payload: schemas.BlogPostUpdate, db: Se
         setattr(post, k, v)
     db.commit()
     db.refresh(post)
+    background_tasks.add_task(auto_translate_in_background, BlogPost, post.id, BLOG_FIELDS)
     return post
 
 

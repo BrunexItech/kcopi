@@ -5,16 +5,12 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Destination, Tour, GalleryImage, Enquiry, BlogPost, MediaAsset, NewsletterSubscriber, SiteSettings
 from .. import schemas
-from ..i18n import localize
+from ..i18n import localize, DESTINATION_FIELDS, TOUR_FIELDS, BLOG_FIELDS
 from ..limiter import limiter
 from ..mailer import send_email
 from ..push import send_push_to_admins
 
 ADMIN_EMAIL = "kcopiglobal@gmail.com"
-
-DESTINATION_FIELDS = ["tagline", "best_time", "blurb", "highlights"]
-TOUR_FIELDS = ["title", "summary", "group_size", "style", "itinerary"]
-BLOG_FIELDS = ["title", "excerpt", "body"]
 
 router = APIRouter(prefix="/api", tags=["public"])
 

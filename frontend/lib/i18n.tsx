@@ -11,6 +11,11 @@ export const LANGUAGES = [
 
 export type LangCode = (typeof LANGUAGES)[number]["code"];
 
+const BCP47: Record<LangCode, string> = { en: "en-US", sw: "sw-KE", fr: "fr-FR", de: "de-DE" };
+export function dateLocale(lang: LangCode): string {
+  return BCP47[lang];
+}
+
 const STORAGE_KEY = "kcopi_lang";
 
 // Site-wide UI chrome dictionary. Destination/tour/blog *content* itself is
@@ -386,6 +391,13 @@ const EN = {
   latest_offers_sub: "See what's on right now",
   no_offers: "No active offers right now — check back soon, or ask our team directly.",
   visit_full_site: "Visit the Full Site",
+  whatsapp_label: "WhatsApp:",
+  footer_copyright: "© 2026 Kcopi Global. All rights reserved. Narok, Kenya · Licensed Tour Operator",
+  footer_terms: "Terms & Conditions",
+  footer_privacy: "Privacy Policy",
+  whatsapp_cta_full: "Talk to us on WhatsApp",
+  whatsapp_cta_short: "WhatsApp",
+  whatsapp_chat_aria: "Chat with us on WhatsApp",
 };
 
 type DictKey = keyof typeof EN;
@@ -733,6 +745,13 @@ const SW: Record<DictKey, string> = {
   latest_offers_sub: "Tazama kilichopo sasa hivi",
   no_offers: "Hakuna ofa zinazoendelea sasa hivi — rudi tena hivi karibuni, au uliza timu yetu moja kwa moja.",
   visit_full_site: "Tembelea Tovuti Kamili",
+  whatsapp_label: "WhatsApp:",
+  footer_copyright: "© 2026 Kcopi Global. Haki zote zimehifadhiwa. Narok, Kenya · Kampuni ya Utalii Iliyosajiliwa",
+  footer_terms: "Masharti na Vigezo",
+  footer_privacy: "Sera ya Faragha",
+  whatsapp_cta_full: "Zungumza nasi kwenye WhatsApp",
+  whatsapp_cta_short: "WhatsApp",
+  whatsapp_chat_aria: "Ongea nasi kwenye WhatsApp",
 };
 
 const FR: Record<DictKey, string> = {
@@ -1078,6 +1097,13 @@ const FR: Record<DictKey, string> = {
   latest_offers_sub: "Découvrez ce qui est proposé en ce moment",
   no_offers: "Aucune offre active pour le moment — revenez bientôt, ou demandez directement à notre équipe.",
   visit_full_site: "Visiter le Site Complet",
+  whatsapp_label: "WhatsApp :",
+  footer_copyright: "© 2026 Kcopi Global. Tous droits réservés. Narok, Kenya · Voyagiste agréé",
+  footer_terms: "Conditions Générales",
+  footer_privacy: "Politique de Confidentialité",
+  whatsapp_cta_full: "Discutez avec nous sur WhatsApp",
+  whatsapp_cta_short: "WhatsApp",
+  whatsapp_chat_aria: "Discuter avec nous sur WhatsApp",
 };
 
 const DE: Record<DictKey, string> = {
@@ -1423,6 +1449,13 @@ const DE: Record<DictKey, string> = {
   latest_offers_sub: "Sehen Sie, was gerade angeboten wird",
   no_offers: "Momentan keine aktiven Angebote — schauen Sie bald wieder vorbei oder fragen Sie unser Team direkt.",
   visit_full_site: "Zur Vollständigen Website",
+  whatsapp_label: "WhatsApp:",
+  footer_copyright: "© 2026 Kcopi Global. Alle Rechte vorbehalten. Narok, Kenia · Lizenzierter Reiseveranstalter",
+  footer_terms: "Allgemeine Geschäftsbedingungen",
+  footer_privacy: "Datenschutzrichtlinie",
+  whatsapp_cta_full: "Sprechen Sie mit uns auf WhatsApp",
+  whatsapp_cta_short: "WhatsApp",
+  whatsapp_chat_aria: "Mit uns auf WhatsApp chatten",
 };
 
 const DICTIONARY: Record<LangCode, Record<DictKey, string>> = { en: EN, sw: SW, fr: FR, de: DE };

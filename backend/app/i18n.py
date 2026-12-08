@@ -1,5 +1,9 @@
 SUPPORTED_LANGUAGES = ("en", "sw", "fr", "de")
 
+DESTINATION_FIELDS = ["tagline", "best_time", "blurb", "highlights"]
+TOUR_FIELDS = ["title", "summary", "group_size", "style", "itinerary"]
+BLOG_FIELDS = ["title", "excerpt", "body"]
+
 
 def localize(obj, fields: list[str], lang: str | None) -> dict:
     """Builds a plain dict of `obj`'s columns with any present (non-empty)

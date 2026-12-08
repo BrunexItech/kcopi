@@ -147,7 +147,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-white"
                 >
-                  <Icon name="whatsapp" className="h-4 w-4 text-[var(--color-gold)]" /> WhatsApp: {phone_display}
+                  <Icon name="whatsapp" className="h-4 w-4 text-[var(--color-gold)]" /> {t("whatsapp_label")} {phone_display}
                 </a>
               </li>
               <li>
@@ -163,10 +163,10 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 py-6 text-xs text-white/60 sm:flex-row">
-          <span>© 2026 Kcopi Global. All rights reserved. Narok, Kenya · Licensed Tour Operator</span>
+          <span>{t("footer_copyright")}</span>
           <div className="flex items-center gap-5">
-            <Link href="/terms" className="transition-colors hover:text-white">Terms &amp; Conditions</Link>
-            <Link href="/privacy" className="transition-colors hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="transition-colors hover:text-white">{t("footer_terms")}</Link>
+            <Link href="/privacy" className="transition-colors hover:text-white">{t("footer_privacy")}</Link>
           </div>
         </div>
       </div>
