@@ -439,16 +439,16 @@ def admin_dashboard_stats(db: Session = Depends(get_db)):
 DEFAULT_POSTER_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "static", "img", "poster-template.png")
 
 
-def _poster_target_url(db: Session) -> str:
-    settings = db.query(SiteSettings).get(1)
-    # Once a Google Business Profile review link is set, the QR goes straight
-    # there; until then it falls back to the on-site /connect page.
-    return (settings.google_review_url if settings and settings.google_review_url else None) or f"{SITE_URL}/connect"
+def _poster_target_url() -> str:
+    # The QR always opens /connect first, so a guest sees all their options
+    # (leave a review, message us, see offers) rather than being dropped
+    # straight onto an external Google page with no way back to the site.
+    return f"{SITE_URL}/connect"
 
 
 @router.get("/poster")
-def admin_generate_poster(db: Session = Depends(get_db)):
-    target_url = _poster_target_url(db)
+def admin_generate_poster():
+    target_url = _poster_target_url()
     with open(DEFAULT_POSTER_PATH, "rb") as f:
         image_bytes = f.read()
     png = overlay_qr(image_bytes, target_url)
@@ -460,8 +460,8 @@ def admin_generate_poster(db: Session = Depends(get_db)):
 
 
 @router.get("/poster/qr-code")
-def admin_generate_qr_code(db: Session = Depends(get_db)):
-    target_url = _poster_target_url(db)
+def admin_generate_qr_code():
+    target_url = _poster_target_url()
     png = make_standalone_qr(target_url)
     return Response(
         content=png,
