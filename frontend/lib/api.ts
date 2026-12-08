@@ -327,16 +327,21 @@ export const adminApi = {
       body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
     }),
 
-  generatePoster: async (file: File): Promise<Blob> => {
+  generatePoster: async (): Promise<Blob> => {
+    const res = await fetch(`${API_URL}/api/admin/poster`, { headers: { ...authHeaders() } });
+    if (!res.ok) throw new Error("Failed to generate poster");
+    return res.blob();
+  },
+
+  replacePosterTemplate: async (file: File): Promise<void> => {
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${API_URL}/api/admin/poster`, {
+    const res = await fetch(`${API_URL}/api/admin/poster/template`, {
       method: "POST",
       headers: { ...authHeaders() },
       body: form,
     });
-    if (!res.ok) throw new Error("Failed to generate poster");
-    return res.blob();
+    if (!res.ok) throw new Error("Failed to update poster template");
   },
 
   getVapidPublicKey: () => adminFetch<{ public_key: string }>("/api/admin/push/vapid-public-key"),

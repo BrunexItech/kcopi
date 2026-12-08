@@ -427,15 +427,28 @@ def admin_dashboard_stats(db: Session = Depends(get_db)):
 
 
 # ---------- QR poster ----------
-@router.post("/poster")
-def admin_generate_poster(file: UploadFile = File(...), db: Session = Depends(get_db)):
+DEFAULT_POSTER_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "static", "img", "poster-template.png")
+
+
+@router.get("/poster")
+def admin_generate_poster(db: Session = Depends(get_db)):
     settings = db.query(SiteSettings).get(1)
     # Once a Google Business Profile review link is set, the QR goes straight
     # there; until then it falls back to the on-site /connect page.
     target_url = (settings.google_review_url if settings and settings.google_review_url else None) or f"{SITE_URL}/connect"
-    png = overlay_qr(file.file.read(), target_url)
+    with open(DEFAULT_POSTER_PATH, "rb") as f:
+        image_bytes = f.read()
+    png = overlay_qr(image_bytes, target_url)
     return Response(
         content=png,
         media_type="image/png",
         headers={"Content-Disposition": 'attachment; filename="kcopi-global-poster.png"'},
     )
+
+
+@router.post("/poster/template")
+def admin_replace_poster_template(file: UploadFile = File(...)):
+    """Lets an admin swap in a new poster design later without a code change."""
+    with open(DEFAULT_POSTER_PATH, "wb") as f:
+        f.write(file.file.read())
+    return {"status": "ok"}
