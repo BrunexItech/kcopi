@@ -7,18 +7,20 @@ import { AnimatePresence, motion } from "framer-motion";
 import { mediaUrl } from "@/lib/api";
 import Icon from "@/components/Icon";
 import CurrencySwitcher from "@/components/CurrencySwitcher";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SiteSearch from "@/components/SiteSearch";
 import NavLinkHint from "@/components/NavLinkHint";
 import { useSiteSettings } from "@/lib/useSiteSettings";
+import { useLanguage } from "@/lib/i18n";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home", icon: "compass" },
-  { href: "/destinations", label: "Destinations", icon: "map-pin" },
-  { href: "/tours", label: "Tours & Packages", icon: "tent" },
-  { href: "/about", label: "About", icon: "users" },
-  { href: "/blog", label: "Blog", icon: "pencil" },
-  { href: "/faq", label: "FAQs", icon: "chat" },
-  { href: "/contact", label: "Contact", icon: "mail" },
+  { href: "/", key: "nav_home", icon: "compass" },
+  { href: "/destinations", key: "nav_destinations", icon: "map-pin" },
+  { href: "/tours", key: "nav_tours", icon: "tent" },
+  { href: "/about", key: "nav_about", icon: "users" },
+  { href: "/blog", key: "nav_blog", icon: "pencil" },
+  { href: "/faq", key: "nav_faq", icon: "chat" },
+  { href: "/contact", key: "nav_contact", icon: "mail" },
 ] as const;
 
 export default function Header() {
@@ -26,6 +28,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const { phone_display, phone_tel } = useSiteSettings();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -113,7 +116,7 @@ export default function Header() {
                     : "text-white/85 hover:text-white"
               }`}
             >
-              {link.label}
+              {t(link.key)}
               <NavLinkHint />
             </Link>
           ))}
@@ -121,7 +124,8 @@ export default function Header() {
 
         <div className="flex shrink-0 items-center gap-3 lg:gap-4">
           <SiteSearch solid={solid} />
-          <div className="hidden sm:block">
+          <div className="hidden items-center gap-2 sm:flex">
+            <LanguageSwitcher solid={solid} />
             <CurrencySwitcher solid={solid} />
           </div>
           <a
@@ -133,7 +137,7 @@ export default function Header() {
             <Icon name="phone" className="h-4 w-4" /> {phone_display}
           </a>
           <Link href="/contact" className="btn btn-primary hidden !px-5 !py-2.5 !text-xs whitespace-nowrap sm:inline-flex">
-            Plan My Safari
+            {t("plan_my_safari")}
           </Link>
           <button
             aria-label={open ? "Close menu" : "Open menu"}
@@ -210,7 +214,7 @@ export default function Header() {
                         <Icon name={link.icon} className="h-4 w-4" />
                       </span>
                       <span className={`font-[var(--font-display)] text-2xl ${active ? "text-[var(--color-gold)]" : "text-white"}`}>
-                        {link.label}
+                        {t(link.key)}
                       </span>
                       <NavLinkHint />
                     </Link>
@@ -218,14 +222,17 @@ export default function Header() {
                 })}
               </nav>
 
-              <div className="mt-7 flex items-center justify-between gap-4">
-                <CurrencySwitcher />
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <LanguageSwitcher />
+                  <CurrencySwitcher />
+                </div>
                 <a href={`tel:${phone_tel}`} className="flex items-center gap-2 text-sm font-medium text-white/85">
                   <Icon name="phone" className="h-4 w-4" /> {phone_display}
                 </a>
               </div>
               <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary mt-5 w-full">
-                Plan My Safari
+                {t("plan_my_safari")}
               </Link>
             </div>
           </motion.div>

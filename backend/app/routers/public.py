@@ -5,42 +5,49 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Destination, Tour, GalleryImage, Enquiry, BlogPost, MediaAsset, NewsletterSubscriber, SiteSettings
 from .. import schemas
+from ..i18n import localize
 from ..limiter import limiter
 from ..mailer import send_email
 from ..push import send_push_to_admins
 
 ADMIN_EMAIL = "kcopiglobal@gmail.com"
 
+DESTINATION_FIELDS = ["tagline", "best_time", "blurb", "highlights"]
+TOUR_FIELDS = ["title", "summary", "group_size", "style", "itinerary"]
+BLOG_FIELDS = ["title", "excerpt", "body"]
+
 router = APIRouter(prefix="/api", tags=["public"])
 
 
 @router.get("/destinations", response_model=list[schemas.DestinationOut])
-def list_destinations(db: Session = Depends(get_db)):
-    return db.query(Destination).order_by(Destination.id).all()
+def list_destinations(lang: Optional[str] = None, db: Session = Depends(get_db)):
+    items = db.query(Destination).order_by(Destination.id).all()
+    return [localize(d, DESTINATION_FIELDS, lang) for d in items]
 
 
 @router.get("/destinations/{slug}", response_model=schemas.DestinationOut)
-def get_destination(slug: str, db: Session = Depends(get_db)):
+def get_destination(slug: str, lang: Optional[str] = None, db: Session = Depends(get_db)):
     dest = db.query(Destination).filter(Destination.slug == slug).first()
     if not dest:
         raise HTTPException(status_code=404, detail="Destination not found")
-    return dest
+    return localize(dest, DESTINATION_FIELDS, lang)
 
 
 @router.get("/tours", response_model=list[schemas.TourOut])
-def list_tours(category: Optional[str] = None, db: Session = Depends(get_db)):
+def list_tours(category: Optional[str] = None, lang: Optional[str] = None, db: Session = Depends(get_db)):
     q = db.query(Tour)
     if category and category != "all":
         q = q.filter(Tour.category == category)
-    return q.order_by(Tour.id).all()
+    items = q.order_by(Tour.id).all()
+    return [localize(t, TOUR_FIELDS, lang) for t in items]
 
 
 @router.get("/tours/{slug}", response_model=schemas.TourOut)
-def get_tour(slug: str, db: Session = Depends(get_db)):
+def get_tour(slug: str, lang: Optional[str] = None, db: Session = Depends(get_db)):
     tour = db.query(Tour).filter(Tour.slug == slug).first()
     if not tour:
         raise HTTPException(status_code=404, detail="Tour not found")
-    return tour
+    return localize(tour, TOUR_FIELDS, lang)
 
 
 @router.get("/gallery", response_model=list[schemas.GalleryImageOut])
@@ -49,16 +56,17 @@ def list_gallery(db: Session = Depends(get_db)):
 
 
 @router.get("/blog", response_model=list[schemas.BlogPostOut])
-def list_blog_posts(db: Session = Depends(get_db)):
-    return db.query(BlogPost).filter(BlogPost.published == 1).order_by(BlogPost.created_at.desc()).all()
+def list_blog_posts(lang: Optional[str] = None, db: Session = Depends(get_db)):
+    items = db.query(BlogPost).filter(BlogPost.published == 1).order_by(BlogPost.created_at.desc()).all()
+    return [localize(p, BLOG_FIELDS, lang) for p in items]
 
 
 @router.get("/blog/{slug}", response_model=schemas.BlogPostOut)
-def get_blog_post(slug: str, db: Session = Depends(get_db)):
+def get_blog_post(slug: str, lang: Optional[str] = None, db: Session = Depends(get_db)):
     post = db.query(BlogPost).filter(BlogPost.slug == slug, BlogPost.published == 1).first()
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
-    return post
+    return localize(post, BLOG_FIELDS, lang)
 
 
 @router.get("/promotions", response_model=list[schemas.MediaAssetOut])

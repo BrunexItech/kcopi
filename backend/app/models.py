@@ -22,6 +22,10 @@ class Destination(Base):
     split_image = Column(String, nullable=False, default="")
     cta_image = Column(String, nullable=False, default="")
     tour_count = Column(Integer, nullable=False, default=0)
+    # Per-language overrides for translatable fields, e.g.
+    # {"fr": {"tagline": "...", "best_time": "...", "blurb": "...", "highlights": [...]}}.
+    # A locale missing a field (or missing entirely) falls back to the English column.
+    translations = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime, default=now_utc)
     updated_at = Column(DateTime, default=now_utc, onupdate=now_utc)
 
@@ -42,6 +46,9 @@ class Tour(Base):
     style = Column(String, nullable=False, default="")
     summary = Column(Text, nullable=False, default="")
     itinerary = Column(JSON, nullable=False, default=list)  # [{label,title,desc}]
+    # Per-language overrides, e.g. {"fr": {"title": "...", "summary": "...", "group_size": "...",
+    # "style": "...", "itinerary": [{label,title,desc}]}}. Missing fields fall back to English.
+    translations = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime, default=now_utc)
     updated_at = Column(DateTime, default=now_utc, onupdate=now_utc)
 
@@ -82,6 +89,9 @@ class BlogPost(Base):
     cover_image = Column(String, nullable=False, default="")
     category = Column(String, nullable=False, default="guide")
     published = Column(Integer, nullable=False, default=1)  # 1/0 — sqlite has no real bool
+    # Per-language overrides, e.g. {"fr": {"title": "...", "excerpt": "...", "body": "..."}}.
+    # Missing fields fall back to English.
+    translations = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime, default=now_utc)
     updated_at = Column(DateTime, default=now_utc, onupdate=now_utc)
 

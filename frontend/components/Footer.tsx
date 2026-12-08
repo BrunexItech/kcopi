@@ -8,8 +8,10 @@ import Icon from "@/components/Icon";
 import { subscribePageLoading } from "@/lib/pageLoadingSignal";
 import { api } from "@/lib/api";
 import { useSiteSettings } from "@/lib/useSiteSettings";
+import { useLanguage } from "@/lib/i18n";
 
 function NewsletterForm() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
 
@@ -41,11 +43,11 @@ function NewsletterForm() {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="Your email address"
+        placeholder={t("footer_email_placeholder")}
         className="w-full rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm text-white placeholder:text-white/50 outline-none focus:border-[var(--color-gold)]"
       />
       <button type="submit" disabled={status === "loading"} className="btn btn-primary !px-6 !py-3 whitespace-nowrap">
-        {status === "loading" ? "Subscribing..." : "Subscribe"}
+        {status === "loading" ? "Subscribing..." : t("subscribe")}
       </button>
       {status === "error" && <p className="text-xs text-red-300 sm:self-center">Something went wrong. Please try again.</p>}
     </form>
@@ -54,6 +56,7 @@ function NewsletterForm() {
 
 export default function Footer() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [pageLoading, setPageLoadingState] = useState(false);
   const { phone_display, phone_tel, whatsapp_number, instagram_url, tiktok_url, facebook_url } = useSiteSettings();
   const socialLinks = [
@@ -72,8 +75,8 @@ export default function Footer() {
       <div className="container-page">
         <div className="mb-14 flex flex-col items-start justify-between gap-6 rounded-2xl bg-white/5 p-8 sm:flex-row sm:items-center">
           <div>
-            <h5 className="font-[var(--font-display)] text-xl text-white">Get safari tips &amp; seasonal offers</h5>
-            <p className="mt-1 text-sm text-white/65">One email a month. No spam, unsubscribe anytime.</p>
+            <h5 className="font-[var(--font-display)] text-xl text-white">{t("footer_newsletter_title")}</h5>
+            <p className="mt-1 text-sm text-white/65">{t("footer_newsletter_subtitle")}</p>
           </div>
           <NewsletterForm />
         </div>
@@ -107,7 +110,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">Destinations</h5>
+            <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">{t("footer_destinations")}</h5>
             <ul className="space-y-3 text-sm">
               <li><Link href="/destinations/masai-mara" className="transition-colors hover:text-white">Maasai Mara</Link></li>
               <li><Link href="/destinations/amboseli" className="transition-colors hover:text-white">Amboseli</Link></li>
@@ -119,18 +122,18 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">Company</h5>
+            <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">{t("footer_company")}</h5>
             <ul className="space-y-3 text-sm">
-              <li><Link href="/about" className="transition-colors hover:text-white">About Us</Link></li>
-              <li><Link href="/tours" className="transition-colors hover:text-white">Tours &amp; Packages</Link></li>
-              <li><Link href="/blog" className="transition-colors hover:text-white">Blog</Link></li>
-              <li><Link href="/faq" className="transition-colors hover:text-white">FAQs</Link></li>
-              <li><Link href="/contact" className="transition-colors hover:text-white">Contact</Link></li>
+              <li><Link href="/about" className="transition-colors hover:text-white">{t("nav_about")}</Link></li>
+              <li><Link href="/tours" className="transition-colors hover:text-white">{t("nav_tours")}</Link></li>
+              <li><Link href="/blog" className="transition-colors hover:text-white">{t("nav_blog")}</Link></li>
+              <li><Link href="/faq" className="transition-colors hover:text-white">{t("nav_faq")}</Link></li>
+              <li><Link href="/contact" className="transition-colors hover:text-white">{t("nav_contact")}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">Reach Us</h5>
+            <h5 className="mb-5 text-xs font-semibold uppercase tracking-wider text-white">{t("footer_reach_us")}</h5>
             <ul className="space-y-3 text-sm">
               <li>
                 <a href={`tel:${phone_tel}`} className="flex items-center gap-2.5 transition-colors hover:text-white">

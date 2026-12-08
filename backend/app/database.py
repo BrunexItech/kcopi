@@ -18,3 +18,28 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def run_light_migrations():
+    """This project has no Alembic — Base.metadata.create_all() only creates
+    tables that don't exist yet, so a new column added to an existing model
+    never reaches an already-deployed database on its own. This adds any
+    missing columns by hand; safe to call on every startup (no-op once the
+    column exists).
+    """
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    wanted_columns = {
+        "destinations": [("translations", "JSON DEFAULT '{}'")],
+        "tours": [("translations", "JSON DEFAULT '{}'")],
+        "blog_posts": [("translations", "JSON DEFAULT '{}'")],
+    }
+    with engine.begin() as conn:
+        for table, columns in wanted_columns.items():
+            if table not in inspector.get_table_names():
+                continue
+            existing = {col["name"] for col in inspector.get_columns(table)}
+            for name, ddl_type in columns:
+                if name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl_type}"))

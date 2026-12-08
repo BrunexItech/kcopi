@@ -16,6 +16,7 @@ class DestinationBase(BaseModel):
     split_image: str = ""
     cta_image: str = ""
     tour_count: int = 0
+    translations: dict[str, dict] = {}
 
 
 class DestinationCreate(DestinationBase):
@@ -34,6 +35,7 @@ class DestinationUpdate(BaseModel):
     split_image: Optional[str] = None
     cta_image: Optional[str] = None
     tour_count: Optional[int] = None
+    translations: Optional[dict[str, dict]] = None
 
 
 class DestinationOut(DestinationBase):
@@ -62,6 +64,7 @@ class TourBase(BaseModel):
     style: str = ""
     summary: str = ""
     itinerary: list[ItineraryDay] = []
+    translations: dict[str, dict] = {}
 
 
 class TourCreate(TourBase):
@@ -81,6 +84,7 @@ class TourUpdate(BaseModel):
     style: Optional[str] = None
     summary: Optional[str] = None
     itinerary: Optional[list[ItineraryDay]] = None
+    translations: Optional[dict[str, dict]] = None
 
 
 class TourOut(TourBase):
@@ -144,6 +148,7 @@ class BlogPostBase(BaseModel):
     cover_image: str = ""
     category: str = "guide"
     published: int = 1
+    translations: dict[str, dict] = {}
 
 
 class BlogPostCreate(BlogPostBase):
@@ -158,6 +163,7 @@ class BlogPostUpdate(BaseModel):
     cover_image: Optional[str] = None
     category: Optional[str] = None
     published: Optional[int] = None
+    translations: Optional[dict[str, dict]] = None
 
 
 class BlogPostOut(BlogPostBase):

@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import PageHero from "@/components/PageHero";
-import DestinationFeature from "@/components/DestinationFeature";
-import DestinationsMap from "@/components/DestinationsMap";
+import DestinationsContent from "./DestinationsContent";
 
 export const metadata: Metadata = {
   title: "Destinations",
@@ -23,23 +22,7 @@ export default async function DestinationsPage() {
         description="Six iconic landscapes, endless ways to combine them. Pick a destination to see highlights, best time to visit, and matching safaris."
       />
 
-      <section className="py-10 sm:py-12">
-        <div className="container-page">
-          <div className="mx-auto mb-5 max-w-md text-center">
-            <span className="eyebrow mx-auto">Plan Your Route</span>
-            <h2 className="text-xl sm:text-2xl">The Safari Trail</h2>
-          </div>
-          <DestinationsMap destinations={destinations} />
-        </div>
-      </section>
-
-      <section className="overflow-hidden py-24">
-        <div className="container-page space-y-28 sm:space-y-32">
-          {destinations.map((d, i) => (
-            <DestinationFeature key={d.slug} d={d} index={i} />
-          ))}
-        </div>
-      </section>
+      <DestinationsContent initial={destinations} />
 
       <section className="py-24">
         <div className="container-page text-center">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
 import { adminApi, BlogPost } from "@/lib/api";
 
 const EMPTY: Partial<BlogPost> = {
@@ -19,6 +20,7 @@ export default function AdminBlogPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<BlogPost> | null>(null);
   const [saving, setSaving] = useState(false);
+  const [lang, setLang] = useState<LangCode>("en");
 
   function load() {
     setLoading(true);
@@ -61,7 +63,13 @@ export default function AdminBlogPage() {
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Blog</h1>
-        <button onClick={() => setEditing(EMPTY)} className="btn btn-primary !px-5 !py-2.5 !text-sm">
+        <button
+          onClick={() => {
+            setLang("en");
+            setEditing(EMPTY);
+          }}
+          className="btn btn-primary !px-5 !py-2.5 !text-sm"
+        >
           New Article
         </button>
       </div>
@@ -90,22 +98,6 @@ export default function AdminBlogPage() {
               </select>
             </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Title</label>
-              <input
-                value={editing.title || ""}
-                onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Excerpt</label>
-              <input
-                value={editing.excerpt || ""}
-                onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })}
-                className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
               <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Cover Image Path</label>
               <input
                 value={editing.cover_image || ""}
@@ -114,13 +106,42 @@ export default function AdminBlogPage() {
                 className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
               />
             </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
+          </div>
+
+          <div className="my-6 h-px bg-[var(--color-line)]" />
+
+          <h3 className="mb-1 text-sm font-semibold">Translatable content</h3>
+          <p className="mb-3 text-xs text-[var(--color-ink-soft)]">
+            {lang === "en"
+              ? "This is the default content shown when no translation exists for a language."
+              : "Leave a field blank to fall back to the English version on the live site."}
+          </p>
+          <LangTabs active={lang} onChange={setLang} />
+
+          <div className="grid grid-cols-1 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Title</label>
+              <input
+                value={translatedValue(editing, lang, "title", editing.title) || ""}
+                onChange={(e) => setEditing(withTranslatedField(editing, lang, "title", e.target.value))}
+                className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Excerpt</label>
+              <input
+                value={translatedValue(editing, lang, "excerpt", editing.excerpt) || ""}
+                onChange={(e) => setEditing(withTranslatedField(editing, lang, "excerpt", e.target.value))}
+                className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">
                 Body (paragraphs separated by a blank line)
               </label>
               <textarea
-                value={editing.body || ""}
-                onChange={(e) => setEditing({ ...editing, body: e.target.value })}
+                value={translatedValue(editing, lang, "body", editing.body) || ""}
+                onChange={(e) => setEditing(withTranslatedField(editing, lang, "body", e.target.value))}
                 rows={10}
                 className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
               />
@@ -153,7 +174,13 @@ export default function AdminBlogPage() {
                 <button onClick={() => togglePublished(post)} className="btn btn-outline !px-3 !py-1.5 !text-xs">
                   {post.published === 1 ? "Unpublish" : "Publish"}
                 </button>
-                <button onClick={() => setEditing(post)} className="btn btn-outline !px-3 !py-1.5 !text-xs">
+                <button
+                  onClick={() => {
+                    setLang("en");
+                    setEditing(post);
+                  }}
+                  className="btn btn-outline !px-3 !py-1.5 !text-xs"
+                >
                   Edit
                 </button>
                 <button onClick={() => handleDelete(post.id)} className="rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-500/20">

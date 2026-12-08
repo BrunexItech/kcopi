@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Tour } from "@/lib/api";
+import { api, Tour } from "@/lib/api";
+import { useLocalized } from "@/lib/useLocalized";
 import PackageCard from "@/components/PackageCard";
 
 const CATEGORIES = [
@@ -12,7 +13,8 @@ const CATEGORIES = [
   { key: "honeymoon", label: "Honeymoon" },
 ];
 
-export default function TourFilter({ tours }: { tours: Tour[] }) {
+export default function TourFilter({ tours: initial }: { tours: Tour[] }) {
+  const tours = useLocalized(initial, (lang) => api.getTours(undefined, lang));
   const [active, setActive] = useState("all");
   const filtered = active === "all" ? tours : tours.filter((t) => t.category === active);
 

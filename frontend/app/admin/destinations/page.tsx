@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
 import { adminApi, Destination } from "@/lib/api";
 
 const EMPTY: Partial<Destination> = {
@@ -23,6 +24,7 @@ export default function AdminDestinationsPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<Destination> | null>(null);
   const [error, setError] = useState("");
+  const [lang, setLang] = useState<LangCode>("en");
 
   function load() {
     setLoading(true);
@@ -74,7 +76,13 @@ export default function AdminDestinationsPage() {
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Destinations</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary !px-5 !py-2.5 !text-sm">
+        <button
+          onClick={() => {
+            setLang("en");
+            setEditing({ ...EMPTY });
+          }}
+          className="btn btn-primary !px-5 !py-2.5 !text-sm"
+        >
           + Add Destination
         </button>
       </div>
@@ -101,7 +109,13 @@ export default function AdminDestinationsPage() {
                   <td className="px-5 py-3 text-[var(--color-ink-soft)]">{d.slug}</td>
                   <td className="px-5 py-3">{d.tour_count}</td>
                   <td className="px-5 py-3 text-right">
-                    <button onClick={() => setEditing(d)} className="mr-3 font-semibold text-[var(--color-accent-dark)]">
+                    <button
+                      onClick={() => {
+                        setLang("en");
+                        setEditing(d);
+                      }}
+                      className="mr-3 font-semibold text-[var(--color-accent-dark)]"
+                    >
                       Edit
                     </button>
                     <button onClick={() => handleDelete(d.id)} className="font-semibold text-red-600">
@@ -123,26 +137,67 @@ export default function AdminDestinationsPage() {
               <TextField label="Name" value={editing.name} onChange={(v) => setEditing({ ...editing, name: v })} />
               <TextField label="Slug" value={editing.slug} onChange={(v) => setEditing({ ...editing, slug: v })} />
               <TextField label="Country" value={editing.country} onChange={(v) => setEditing({ ...editing, country: v })} />
-              <TextField label="Tagline" value={editing.tagline} onChange={(v) => setEditing({ ...editing, tagline: v })} />
-              <TextField label="Best Time" value={editing.best_time} onChange={(v) => setEditing({ ...editing, best_time: v })} />
               <TextField
                 label="Tour Count"
                 value={String(editing.tour_count ?? 0)}
                 onChange={(v) => setEditing({ ...editing, tour_count: Number(v) || 0 })}
               />
             </div>
-            <TextArea label="Blurb" value={editing.blurb} onChange={(v) => setEditing({ ...editing, blurb: v })} rows={3} />
-            <TextArea
-              label="Highlights (one per line)"
-              value={Array.isArray(editing.highlights) ? editing.highlights.join("\n") : String(editing.highlights || "")}
-              onChange={(v) => setEditing({ ...editing, highlights: v as unknown as string[] })}
-              rows={4}
-            />
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <ImageField label="Hero Image" value={editing.hero_image} onUpload={(f) => handleUpload(f, "hero_image")} />
               <ImageField label="Split Image" value={editing.split_image} onUpload={(f) => handleUpload(f, "split_image")} />
               <ImageField label="CTA Image" value={editing.cta_image} onUpload={(f) => handleUpload(f, "cta_image")} />
             </div>
+
+            <div className="my-6 h-px bg-[var(--color-line)]" />
+
+            <h3 className="mb-1 text-sm font-semibold">Translatable content</h3>
+            <p className="mb-3 text-xs text-[var(--color-ink-soft)]">
+              {lang === "en"
+                ? "This is the default content shown when no translation exists for a language."
+                : "Leave a field blank to fall back to the English version on the live site."}
+            </p>
+            <LangTabs active={lang} onChange={setLang} />
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <TextField
+                label="Tagline"
+                value={translatedValue(editing, lang, "tagline", editing.tagline)}
+                onChange={(v) => setEditing(withTranslatedField(editing, lang, "tagline", v))}
+              />
+              <TextField
+                label="Best Time"
+                value={translatedValue(editing, lang, "best_time", editing.best_time)}
+                onChange={(v) => setEditing(withTranslatedField(editing, lang, "best_time", v))}
+              />
+            </div>
+            <TextArea
+              label="Blurb"
+              value={translatedValue(editing, lang, "blurb", editing.blurb)}
+              onChange={(v) => setEditing(withTranslatedField(editing, lang, "blurb", v))}
+              rows={3}
+            />
+            <TextArea
+              label="Highlights (one per line)"
+              value={(() => {
+                const v = translatedValue(editing, lang, "highlights", editing.highlights);
+                return Array.isArray(v) ? v.join("\n") : String(v || "");
+              })()}
+              onChange={(v) =>
+                setEditing(
+                  withTranslatedField(
+                    editing,
+                    lang,
+                    "highlights",
+                    v
+                      .split("\n")
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                  )
+                )
+              }
+              rows={4}
+            />
 
             {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 

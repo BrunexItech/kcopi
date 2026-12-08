@@ -2,9 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import PageHero from "@/components/PageHero";
-import BlogFeatured from "@/components/BlogFeatured";
-import BlogGrid from "@/components/BlogGrid";
 import Reveal from "@/components/Reveal";
+import BlogListContent from "./BlogListContent";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -33,33 +32,7 @@ export default async function BlogPage() {
         description="Honest, practical guides for planning your East African safari, written by the people who run the trips."
       />
 
-      {posts.length === 0 ? (
-        <section className="py-24">
-          <div className="container-page">
-            <p className="text-center text-[var(--color-ink-soft)]">New articles are on the way. Check back soon.</p>
-          </div>
-        </section>
-      ) : (
-        <>
-          <section className="pt-16 sm:pt-20">
-            <div className="container-page">
-              <BlogFeatured post={posts[0]} />
-            </div>
-          </section>
-
-          <section className="py-24">
-            <div className="container-page">
-              {posts.length > 1 && (
-                <Reveal className="mb-10 max-w-xl">
-                  <span className="eyebrow">More Stories</span>
-                  <h2 className="text-3xl">From the Field &amp; the Road</h2>
-                </Reveal>
-              )}
-              <BlogGrid posts={posts.slice(1)} />
-            </div>
-          </section>
-        </>
-      )}
+      <BlogListContent initial={posts} />
 
       <section className="bg-[var(--color-bg-alt)] py-24">
         <div className="container-page">

@@ -11,6 +11,7 @@ import Analytics from "@/components/Analytics";
 import CookieConsent from "@/components/CookieConsent";
 import ErrorReporter from "@/components/ErrorReporter";
 import { CurrencyProvider } from "@/lib/currency";
+import { LanguageProvider } from "@/lib/i18n";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { api, mediaUrl } from "@/lib/api";
@@ -134,19 +135,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <CurrencyProvider>
-          <ScrollToTop />
-          <WelcomeIntro />
-          <Header />
-          <main id="main-content">
-            <PageTransition>{children}</PageTransition>
-          </main>
-          <Footer />
-          <WhatsAppButton />
-          <CookieConsent />
-          <Analytics />
-          <ErrorReporter />
-        </CurrencyProvider>
+        <LanguageProvider>
+          <CurrencyProvider>
+            <ScrollToTop />
+            <WelcomeIntro />
+            <Header />
+            <main id="main-content">
+              <PageTransition>{children}</PageTransition>
+            </main>
+            <Footer />
+            <WhatsAppButton />
+            <CookieConsent />
+            <Analytics />
+            <ErrorReporter />
+          </CurrencyProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

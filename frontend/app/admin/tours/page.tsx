@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
 import { adminApi, Tour, ItineraryDay } from "@/lib/api";
 
 const EMPTY: Partial<Tour> = {
@@ -24,6 +25,7 @@ export default function AdminToursPage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<Tour> | null>(null);
   const [error, setError] = useState("");
+  const [lang, setLang] = useState<LangCode>("en");
 
   function load() {
     setLoading(true);
@@ -62,28 +64,39 @@ export default function AdminToursPage() {
     setEditing((prev) => (prev ? { ...prev, hero_image: path } : prev));
   }
 
+  function currentItinerary(): ItineraryDay[] {
+    if (!editing) return [];
+    return translatedValue(editing, lang, "itinerary", editing.itinerary || []) || [];
+  }
+
   function updateDay(i: number, field: keyof ItineraryDay, value: string) {
     if (!editing) return;
-    const itinerary = [...(editing.itinerary || [])];
+    const itinerary = [...currentItinerary()];
     itinerary[i] = { ...itinerary[i], [field]: value };
-    setEditing({ ...editing, itinerary });
+    setEditing(withTranslatedField(editing, lang, "itinerary", itinerary));
   }
 
   function addDay() {
     if (!editing) return;
-    setEditing({ ...editing, itinerary: [...(editing.itinerary || []), { label: "", title: "", desc: "" }] });
+    setEditing(withTranslatedField(editing, lang, "itinerary", [...currentItinerary(), { label: "", title: "", desc: "" }]));
   }
 
   function removeDay(i: number) {
     if (!editing) return;
-    setEditing({ ...editing, itinerary: (editing.itinerary || []).filter((_, idx) => idx !== i) });
+    setEditing(withTranslatedField(editing, lang, "itinerary", currentItinerary().filter((_, idx) => idx !== i)));
   }
 
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl">Tours</h1>
-        <button onClick={() => setEditing({ ...EMPTY })} className="btn btn-primary !px-5 !py-2.5 !text-sm">
+        <button
+          onClick={() => {
+            setLang("en");
+            setEditing({ ...EMPTY });
+          }}
+          className="btn btn-primary !px-5 !py-2.5 !text-sm"
+        >
           + Add Tour
         </button>
       </div>
@@ -110,7 +123,13 @@ export default function AdminToursPage() {
                   <td className="px-5 py-3">{t.days}</td>
                   <td className="px-5 py-3">${t.price_usd.toLocaleString()}</td>
                   <td className="px-5 py-3 text-right">
-                    <button onClick={() => setEditing(t)} className="mr-3 font-semibold text-[var(--color-accent-dark)]">
+                    <button
+                      onClick={() => {
+                        setLang("en");
+                        setEditing(t);
+                      }}
+                      className="mr-3 font-semibold text-[var(--color-accent-dark)]"
+                    >
                       Edit
                     </button>
                     <button onClick={() => handleDelete(t.id)} className="font-semibold text-red-600">
@@ -129,7 +148,6 @@ export default function AdminToursPage() {
           <div className="w-full max-w-3xl rounded-2xl bg-[var(--color-surface)] p-7 shadow-xl">
             <h2 className="mb-5 text-2xl">{editing.id ? "Edit" : "Add"} Tour</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TextField label="Title" value={editing.title} onChange={(v) => setEditing({ ...editing, title: v })} />
               <TextField label="Slug" value={editing.slug} onChange={(v) => setEditing({ ...editing, slug: v })} />
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Category</label>
@@ -163,16 +181,47 @@ export default function AdminToursPage() {
                 value={String(editing.price_usd ?? 0)}
                 onChange={(v) => setEditing({ ...editing, price_usd: Number(v) || 0 })}
               />
-              <TextField label="Group Size" value={editing.group_size} onChange={(v) => setEditing({ ...editing, group_size: v })} />
-              <TextField label="Style" value={editing.style} onChange={(v) => setEditing({ ...editing, style: v })} />
             </div>
-            <TextArea label="Summary" value={editing.summary} onChange={(v) => setEditing({ ...editing, summary: v })} rows={3} />
 
             <div className="mt-4 flex flex-col gap-1.5">
               <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Hero Image</label>
               {editing.hero_image && <p className="truncate text-xs text-[var(--color-ink-soft)]">{editing.hero_image}</p>}
               <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])} className="text-xs" />
             </div>
+
+            <div className="my-6 h-px bg-[var(--color-line)]" />
+
+            <h3 className="mb-1 text-sm font-semibold">Translatable content</h3>
+            <p className="mb-3 text-xs text-[var(--color-ink-soft)]">
+              {lang === "en"
+                ? "This is the default content shown when no translation exists for a language."
+                : "Leave a field blank to fall back to the English version on the live site."}
+            </p>
+            <LangTabs active={lang} onChange={setLang} />
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <TextField
+                label="Title"
+                value={translatedValue(editing, lang, "title", editing.title)}
+                onChange={(v) => setEditing(withTranslatedField(editing, lang, "title", v))}
+              />
+              <TextField
+                label="Group Size"
+                value={translatedValue(editing, lang, "group_size", editing.group_size)}
+                onChange={(v) => setEditing(withTranslatedField(editing, lang, "group_size", v))}
+              />
+              <TextField
+                label="Style"
+                value={translatedValue(editing, lang, "style", editing.style)}
+                onChange={(v) => setEditing(withTranslatedField(editing, lang, "style", v))}
+              />
+            </div>
+            <TextArea
+              label="Summary"
+              value={translatedValue(editing, lang, "summary", editing.summary)}
+              onChange={(v) => setEditing(withTranslatedField(editing, lang, "summary", v))}
+              rows={3}
+            />
 
             <div className="mt-6">
               <div className="mb-2 flex items-center justify-between">
@@ -182,7 +231,7 @@ export default function AdminToursPage() {
                 </button>
               </div>
               <div className="space-y-3">
-                {(editing.itinerary || []).map((day, i) => (
+                {currentItinerary().map((day, i) => (
                   <div key={i} className="rounded-lg border border-[var(--color-line)] p-3">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-[100px_1fr_auto]">
                       <input

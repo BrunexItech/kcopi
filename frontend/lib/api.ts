@@ -14,6 +14,7 @@ export interface Destination {
   cta_image: string;
   tour_count: number;
   updated_at: string;
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface ItineraryDay {
@@ -37,6 +38,7 @@ export interface Tour {
   summary: string;
   itinerary: ItineraryDay[];
   updated_at: string;
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface GalleryImage {
@@ -111,6 +113,7 @@ export interface BlogPost {
   category: string;
   published: number;
   created_at: string;
+  translations?: Record<string, Record<string, unknown>>;
 }
 
 export interface MediaAsset {
@@ -124,14 +127,23 @@ export interface MediaAsset {
 
 export const api = {
   getFxRates: () => apiFetch<FxRates>("/api/fx-rates"),
-  getDestinations: () => apiFetch<Destination[]>("/api/destinations"),
-  getDestination: (slug: string) => apiFetch<Destination>(`/api/destinations/${slug}`),
-  getTours: (category?: string) =>
-    apiFetch<Tour[]>(`/api/tours${category && category !== "all" ? `?category=${category}` : ""}`),
-  getTour: (slug: string) => apiFetch<Tour>(`/api/tours/${slug}`),
+  getDestinations: (lang?: string) =>
+    apiFetch<Destination[]>(`/api/destinations${lang && lang !== "en" ? `?lang=${lang}` : ""}`),
+  getDestination: (slug: string, lang?: string) =>
+    apiFetch<Destination>(`/api/destinations/${slug}${lang && lang !== "en" ? `?lang=${lang}` : ""}`),
+  getTours: (category?: string, lang?: string) => {
+    const params = new URLSearchParams();
+    if (category && category !== "all") params.set("category", category);
+    if (lang && lang !== "en") params.set("lang", lang);
+    const qs = params.toString();
+    return apiFetch<Tour[]>(`/api/tours${qs ? `?${qs}` : ""}`);
+  },
+  getTour: (slug: string, lang?: string) =>
+    apiFetch<Tour>(`/api/tours/${slug}${lang && lang !== "en" ? `?lang=${lang}` : ""}`),
   getGallery: () => apiFetch<GalleryImage[]>("/api/gallery"),
-  getBlogPosts: () => apiFetch<BlogPost[]>("/api/blog"),
-  getBlogPost: (slug: string) => apiFetch<BlogPost>(`/api/blog/${slug}`),
+  getBlogPosts: (lang?: string) => apiFetch<BlogPost[]>(`/api/blog${lang && lang !== "en" ? `?lang=${lang}` : ""}`),
+  getBlogPost: (slug: string, lang?: string) =>
+    apiFetch<BlogPost>(`/api/blog/${slug}${lang && lang !== "en" ? `?lang=${lang}` : ""}`),
   getPromotions: () => apiFetch<MediaAsset[]>("/api/promotions"),
   // Read by RootLayout on every page, so this uses a short revalidation
   // window instead of no-store — otherwise it would force the entire site

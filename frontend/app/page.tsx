@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
-import DestinationCard from "@/components/DestinationCard";
-import TourCard from "@/components/TourCard";
+import { HomeDestinationCards, HomeTourCards } from "./HomeCards";
 import HeroVideo from "@/components/HeroVideo";
 import HeroSlides from "@/components/HeroSlides";
 import LoadingImage from "@/components/LoadingImage";
@@ -54,13 +53,7 @@ export default async function HomePage() {
               unforgettable region.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {destinations.map((d, i) => (
-              <Reveal key={d.slug} delay={(i % 3) * 0.08}>
-                <DestinationCard d={d} />
-              </Reveal>
-            ))}
-          </div>
+          <HomeDestinationCards initial={destinations} />
           <div className="mt-10 text-center">
             <Link href="/destinations" className="btn btn-outline">
               View All Destinations
@@ -119,13 +112,7 @@ export default async function HomePage() {
               A hand-picked starting point: every trip below can be customised to your dates and group.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {tours.slice(0, 3).map((t, i) => (
-              <Reveal key={t.slug} delay={i * 0.1}>
-                <TourCard t={t} />
-              </Reveal>
-            ))}
-          </div>
+          <HomeTourCards initial={tours} />
           <div className="mt-10 text-center">
             <Link href="/tours" className="btn btn-outline">
               View All Tours &amp; Packages
