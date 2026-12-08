@@ -101,7 +101,7 @@ export default function Header() {
           Kcopi Global
         </Link>
 
-        <nav className="hidden items-center gap-2 lg:flex xl:gap-4">
+        <nav className="hidden items-center gap-1.5 lg:flex xl:gap-3">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -122,22 +122,22 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <SiteSearch solid={solid} />
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center gap-1.5 sm:flex">
             <LanguageSwitcher solid={solid} />
             <CurrencySwitcher solid={solid} />
           </div>
           <a
             href={`tel:${phone_tel}`}
-            className={`hidden items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors duration-300 lg:flex ${
+            className={`hidden items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors duration-300 lg:flex ${
               solid ? "text-[var(--color-ink)]" : "text-white"
             }`}
           >
-            <Icon name="phone" className="h-4 w-4" />
-            <span className="hidden 2xl:inline">{phone_display}</span>
+            <Icon name="phone" className="h-4 w-4 shrink-0" />
+            <span className="hidden xl:inline">{phone_display}</span>
           </a>
-          <Link href="/contact" className="btn btn-primary hidden !px-5 !py-2.5 !text-xs whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex">
+          <Link href="/contact" className="btn btn-primary hidden !px-4 !py-2.5 !text-xs whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex">
             {t("plan_my_safari")}
           </Link>
           <button
