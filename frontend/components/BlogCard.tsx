@@ -1,11 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { BlogPost, mediaUrl } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  planning: "Trip Planning",
-  guide: "Travel Guide",
+const CATEGORY_LABEL_KEY: Record<string, "trip_planning" | "travel_guide"> = {
+  planning: "trip_planning",
+  guide: "travel_guide",
 };
 
 function readTime(body: string): number {
@@ -18,6 +21,7 @@ function formatDate(iso: string): string {
 }
 
 export default function BlogCard({ post }: { post: BlogPost }) {
+  const { t, tn } = useLanguage();
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
       <div className="relative aspect-[16/10] overflow-hidden">
@@ -30,14 +34,14 @@ export default function BlogCard({ post }: { post: BlogPost }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         <span className="absolute left-3.5 top-3.5 rounded-full bg-[var(--color-primary)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-md">
-          {CATEGORY_LABEL[post.category] ?? post.category}
+          {CATEGORY_LABEL_KEY[post.category] ? t(CATEGORY_LABEL_KEY[post.category]) : post.category}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center gap-3 text-xs text-[var(--color-ink-soft)]">
           <span className="flex items-center gap-1.5">
-            <Icon name="clock" className="h-3.5 w-3.5" /> {readTime(post.body)} min read
+            <Icon name="clock" className="h-3.5 w-3.5" /> {tn("tn_min_read", readTime(post.body))}
           </span>
           <span>{formatDate(post.created_at)}</span>
         </div>
@@ -52,7 +56,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
           href={`/blog/${post.slug}`}
           className="mt-auto flex items-center gap-1.5 pt-3 text-sm font-semibold text-[var(--color-accent-dark)] transition-colors hover:text-[var(--color-accent)]"
         >
-          Read Article <Icon name="arrow-right" className="h-3.5 w-3.5" />
+          {t("read_article")} <Icon name="arrow-right" className="h-3.5 w-3.5" />
         </Link>
       </div>
     </article>

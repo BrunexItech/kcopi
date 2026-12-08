@@ -55,6 +55,7 @@ export interface SiteSettings {
   instagram_url: string;
   tiktok_url: string;
   facebook_url: string;
+  google_review_url: string;
 }
 
 export interface Enquiry {
@@ -325,6 +326,18 @@ export const adminApi = {
       method: "PUT",
       body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
     }),
+
+  generatePoster: async (file: File): Promise<Blob> => {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch(`${API_URL}/api/admin/poster`, {
+      method: "POST",
+      headers: { ...authHeaders() },
+      body: form,
+    });
+    if (!res.ok) throw new Error("Failed to generate poster");
+    return res.blob();
+  },
 
   getVapidPublicKey: () => adminFetch<{ public_key: string }>("/api/admin/push/vapid-public-key"),
   pushSubscribe: (sub: { endpoint: string; keys: { p256dh: string; auth: string } }) =>

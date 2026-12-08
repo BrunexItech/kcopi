@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { Destination, mediaUrl } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 
 export default function DestinationCard({ d }: { d: Destination }) {
+  const { t, tn } = useLanguage();
   return (
     <Link
       href={`/destinations/${d.slug}`}
@@ -27,14 +31,14 @@ export default function DestinationCard({ d }: { d: Destination }) {
       </div>
 
       <span className="absolute right-4 top-4 rounded-full bg-[var(--color-gold)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[var(--color-primary-dark)] shadow-md">
-        {d.tour_count} Safaris
+        {tn("tn_safaris_count", d.tour_count)}
       </span>
 
       <div className="absolute inset-x-0 bottom-0 p-5 text-white">
         <span className="font-[var(--font-script)] text-xl leading-none text-[var(--color-gold)]">{d.tagline}</span>
         <h3 className="mt-1 font-[var(--font-display)] text-3xl font-semibold text-white">{d.name}</h3>
         <div className="flex translate-y-2 items-center gap-1.5 text-xs text-white/0 transition-all duration-500 group-hover:mt-2 group-hover:translate-y-0 group-hover:text-white/80">
-          <Icon name="sun" className="h-3.5 w-3.5" /> Best time to visit: {d.best_time}
+          <Icon name="sun" className="h-3.5 w-3.5" /> {t("best_time_to_visit")}: {d.best_time}
         </div>
       </div>
     </Link>

@@ -9,6 +9,7 @@ import DestinationCard from "@/components/DestinationCard";
 import TourCard from "@/components/TourCard";
 import Icon from "@/components/Icon";
 import BackLink from "@/components/BackLink";
+import { useLanguage } from "@/lib/i18n";
 
 export default function DestinationDetailContent({
   slug,
@@ -21,6 +22,7 @@ export default function DestinationDetailContent({
   initialAllDestinations: Destination[];
   initialAllTours: Tour[];
 }) {
+  const { t } = useLanguage();
   const destination = useLocalized(initial, (lang) => api.getDestination(slug, lang));
   const allDestinations = useLocalized(initialAllDestinations, (lang) => api.getDestinations(lang));
   const allTours = useLocalized(initialAllTours, (lang) => api.getTours(undefined, lang));
@@ -38,16 +40,16 @@ export default function DestinationDetailContent({
         crumb={destination.name}
         title={destination.name}
         description={destination.tagline}
-        parent={{ label: "Destinations", href: "/destinations" }}
+        parent={{ labelKey: "nav_destinations", href: "/destinations" }}
       />
 
       <div className="container-page">
         <div className="relative z-10 -mt-16 flex flex-wrap overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm sm:-mt-16">
           {[
-            ["Country", destination.country],
-            ["Best Time to Visit", destination.best_time],
-            ["Safaris Available", `${destination.tour_count}+`],
-            ["Typical Trip Length", "3 – 6 Days"],
+            [t("stat_country"), destination.country],
+            [t("stat_best_time"), destination.best_time],
+            [t("stat_safaris_available"), `${destination.tour_count}+`],
+            [t("stat_trip_length"), t("stat_trip_length_value")],
           ].map(([label, value], i, arr) => (
             <div
               key={label}
@@ -59,15 +61,18 @@ export default function DestinationDetailContent({
           ))}
         </div>
         <div className="mt-6 flex">
-          <BackLink href="/destinations" label="Back to Destinations" />
+          <BackLink href="/destinations" label={t("back_to_destinations")} />
         </div>
       </div>
 
       <section className="py-24">
         <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
-            <span className="eyebrow">About This Destination</span>
-            <h2 className="text-4xl">Why Visit {destination.name}</h2>
+            <span className="eyebrow">{t("about_destination_eyebrow")}</span>
+            <h2 className="text-4xl">
+              {t("why_visit_prefix")}
+              {destination.name}
+            </h2>
             <p className="mt-4 text-[var(--color-ink-soft)]">{destination.blurb}</p>
             <ul className="mt-6 space-y-3.5">
               {destination.highlights.map((h) => (
@@ -80,14 +85,15 @@ export default function DestinationDetailContent({
               ))}
             </ul>
             <Link href="/contact" className="btn btn-primary mt-7 inline-flex">
-              Enquire About {destination.name}
+              {t("enquire_about_prefix")}
+              {destination.name}
             </Link>
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-md">
             <LoadingImage src={mediaUrl(destination.split_image)} alt={`${destination.name} wildlife`} fill sizes="50vw" className="object-cover" />
             <div className="absolute bottom-4 right-4 rounded-2xl bg-[var(--color-accent)] px-6 py-5 text-white shadow-md sm:bottom-6 sm:right-6">
               <b className="block font-[var(--font-display)] text-3xl">{destination.tour_count}+</b>
-              <span className="text-xs uppercase tracking-wide">Curated Itineraries</span>
+              <span className="text-xs uppercase tracking-wide">{t("curated_itineraries")}</span>
             </div>
           </div>
         </div>
@@ -96,12 +102,15 @@ export default function DestinationDetailContent({
       <section className="bg-[var(--color-bg-alt)] py-24">
         <div className="container-page">
           <div className="mb-12 max-w-xl">
-            <span className="eyebrow">Recommended Safaris</span>
-            <h2 className="text-4xl">Tours Featuring {destination.name}</h2>
+            <span className="eyebrow">{t("recommended_safaris_eyebrow")}</span>
+            <h2 className="text-4xl">
+              {t("tours_featuring_prefix")}
+              {destination.name}
+            </h2>
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {matchingTours.map((t) => (
-              <TourCard key={t.slug} t={t} />
+            {matchingTours.map((tour) => (
+              <TourCard key={tour.slug} t={tour} />
             ))}
           </div>
         </div>
@@ -110,8 +119,8 @@ export default function DestinationDetailContent({
       <section className="py-24">
         <div className="container-page">
           <div className="mb-12 max-w-xl">
-            <span className="eyebrow">Keep Exploring</span>
-            <h2 className="text-4xl">Other Destinations You May Like</h2>
+            <span className="eyebrow">{t("keep_exploring_eyebrow")}</span>
+            <h2 className="text-4xl">{t("other_destinations_heading")}</h2>
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((d) => (
@@ -127,17 +136,17 @@ export default function DestinationDetailContent({
             <LoadingImage src={mediaUrl(destination.cta_image)} alt="" fill sizes="100vw" className="object-cover" />
             <div className="absolute inset-0 bg-black/55" />
             <div className="relative">
-              <h2 className="text-4xl text-white">Ready to experience {destination.name}?</h2>
-              <p className="mx-auto mt-4 max-w-xl text-white/85">
-                Tell us your travel dates and group size, and our destination experts will build a tailor-made
-                itinerary within 24 hours.
-              </p>
+              <h2 className="text-4xl text-white">
+                {t("ready_experience_prefix")}
+                {destination.name}?
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-white/85">{t("destination_cta_sub")}</p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link href="/contact" className="btn btn-primary">
-                  Start Planning
+                  {t("start_planning")}
                 </Link>
                 <a href="tel:+254712261111" className="btn btn-light">
-                  Call an Expert
+                  {t("call_an_expert")}
                 </a>
               </div>
             </div>

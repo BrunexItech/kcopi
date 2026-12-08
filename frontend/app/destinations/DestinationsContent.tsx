@@ -4,8 +4,10 @@ import { api, Destination } from "@/lib/api";
 import { useLocalized } from "@/lib/useLocalized";
 import DestinationFeature from "@/components/DestinationFeature";
 import DestinationsMap from "@/components/DestinationsMap";
+import { useLanguage } from "@/lib/i18n";
 
 export default function DestinationsContent({ initial }: { initial: Destination[] }) {
+  const { t } = useLanguage();
   const destinations = useLocalized(initial, (lang) => api.getDestinations(lang));
 
   return (
@@ -13,8 +15,8 @@ export default function DestinationsContent({ initial }: { initial: Destination[
       <section className="py-10 sm:py-12">
         <div className="container-page">
           <div className="mx-auto mb-5 max-w-md text-center">
-            <span className="eyebrow mx-auto">Plan Your Route</span>
-            <h2 className="text-xl sm:text-2xl">The Safari Trail</h2>
+            <span className="eyebrow mx-auto">{t("plan_route_eyebrow")}</span>
+            <h2 className="text-xl sm:text-2xl">{t("safari_trail_heading")}</h2>
           </div>
           <DestinationsMap destinations={destinations} />
         </div>

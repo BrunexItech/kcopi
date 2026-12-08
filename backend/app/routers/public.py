@@ -74,6 +74,8 @@ def list_promotions(db: Session = Depends(get_db)):
     return db.query(MediaAsset).filter(MediaAsset.active == 1).order_by(MediaAsset.created_at.desc()).all()
 
 
+
+
 @router.get("/settings", response_model=schemas.SiteSettingsOut)
 def get_settings(db: Session = Depends(get_db)):
     settings = db.query(SiteSettings).get(1)

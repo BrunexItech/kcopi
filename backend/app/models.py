@@ -136,6 +136,10 @@ class SiteSettings(Base):
     instagram_url = Column(String, nullable=False, default="")
     tiktok_url = Column(String, nullable=False, default="")
     facebook_url = Column(String, nullable=False, default="")
+    # Google Business Profile short review link (e.g. https://g.page/r/XXXX/review).
+    # Left blank until the profile exists — the /connect QR page hides the
+    # review button in that case rather than linking nowhere.
+    google_review_url = Column(String, nullable=False, default="")
     updated_at = Column(DateTime, default=now_utc, onupdate=now_utc)
 
 

@@ -1,5 +1,8 @@
+"use client";
+
 import Icon from "@/components/Icon";
 import { Review, REVIEWS, reviewsForTour } from "@/lib/reviews";
+import { useLanguage } from "@/lib/i18n";
 
 const SOURCE_COLOR: Record<Review["source"], string> = {
   Google: "#4285F4",
@@ -64,13 +67,14 @@ export default function Reviews({
   limit?: number;
   showSummary?: boolean;
 }) {
+  const { t } = useLanguage();
   const reviews = tourSlug ? reviewsForTour(tourSlug, limit) : REVIEWS.slice(0, limit);
 
   return (
     <div>
       {showSummary && (
         <p className="mx-auto mb-12 max-w-xl text-center text-sm font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]">
-          As shared by travellers on Google, TripAdvisor, and directly with our team
+          {t("reviews_source_note")}
         </p>
       )}
       <div className={`grid grid-cols-1 gap-7 ${limit >= 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"}`}>

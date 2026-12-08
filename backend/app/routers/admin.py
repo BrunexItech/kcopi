@@ -3,7 +3,7 @@ import shutil
 import uuid
 from collections import Counter
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, UploadFile, File, Form
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -22,7 +22,10 @@ from ..models import (
 from .. import schemas
 from ..auth import get_current_admin, hash_password, verify_password
 from ..mailer import send_email
+from ..poster import overlay_qr
 from ..push import VAPID_PUBLIC_KEY
+
+SITE_URL = os.environ.get("SITE_URL", "https://kcopi.com")
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(get_current_admin)])
 
@@ -420,4 +423,19 @@ def admin_dashboard_stats(db: Session = Depends(get_db)):
         subscribers_by_day=_daily_counts([s.created_at for s in subscribers], DASHBOARD_WINDOW_DAYS),
         enquiries_by_destination=top_destinations,
         enquiries_by_status=[schemas.NamedCount(name=name, count=count) for name, count in status_counts.items()],
+    )
+
+
+# ---------- QR poster ----------
+@router.post("/poster")
+def admin_generate_poster(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    settings = db.query(SiteSettings).get(1)
+    # Once a Google Business Profile review link is set, the QR goes straight
+    # there; until then it falls back to the on-site /connect page.
+    target_url = (settings.google_review_url if settings and settings.google_review_url else None) or f"{SITE_URL}/connect"
+    png = overlay_qr(file.file.read(), target_url)
+    return Response(
+        content=png,
+        media_type="image/png",
+        headers={"Content-Disposition": 'attachment; filename="kcopi-global-poster.png"'},
     )

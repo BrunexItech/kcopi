@@ -4,27 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { GalleryImage, mediaUrl } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 
-const ALBUM_INFO: Record<string, { label: string; description: string }> = {
-  wildlife: {
-    label: "Wildlife",
-    description: "Up-close encounters with East Africa's iconic animals: lions, elephants, and the Great Migration herds.",
-  },
-  beach: {
-    label: "Coast & Beach",
-    description: "Sun, sand, and turquoise water along the Kenyan coast, the perfect honeymoon finish to a safari.",
-  },
-  culture: {
-    label: "Culture",
-    description: "Moments shared with the Maasai and coastal communities who call this land home.",
-  },
-  experience: {
-    label: "Experiences",
-    description: "Hot air balloons, bush breakfasts, and sundowners: the little details that make a safari unforgettable.",
-  },
+const ALBUM_INFO_KEYS: Record<string, { labelKey: "album_wildlife_label" | "album_beach_label" | "album_culture_label" | "album_experience_label"; descKey: "album_wildlife_desc" | "album_beach_desc" | "album_culture_desc" | "album_experience_desc" }> = {
+  wildlife: { labelKey: "album_wildlife_label", descKey: "album_wildlife_desc" },
+  beach: { labelKey: "album_beach_label", descKey: "album_beach_desc" },
+  culture: { labelKey: "album_culture_label", descKey: "album_culture_desc" },
+  experience: { labelKey: "album_experience_label", descKey: "album_experience_desc" },
 };
 
 export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [album, setAlbum] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -39,13 +29,16 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
       }
       byCategory.get(img.category)!.push(img);
     }
-    return order.map((category) => ({
-      category,
-      info: ALBUM_INFO[category] ?? { label: category, description: "" },
-      cover: byCategory.get(category)![0],
-      count: byCategory.get(category)!.length,
-    }));
-  }, [images]);
+    return order.map((category) => {
+      const keys = ALBUM_INFO_KEYS[category];
+      return {
+        category,
+        info: keys ? { label: t(keys.labelKey), description: t(keys.descKey) } : { label: category, description: "" },
+        cover: byCategory.get(category)![0],
+        count: byCategory.get(category)!.length,
+      };
+    });
+  }, [images, t]);
 
   const visible = album ? images.filter((img) => img.category === album) : images;
   const activeAlbumInfo = album
@@ -109,7 +102,7 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
               <span className="absolute right-3 top-3 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
-                {count} {count === 1 ? "Photo" : "Photos"}
+                {count} {count === 1 ? t("photo_label_one") : t("photo_label_other")}
               </span>
               <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                 <h3 className="font-[var(--font-display)] text-xl font-semibold">{info.label}</h3>
@@ -136,20 +129,20 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
             <div className="absolute inset-0 flex items-center justify-between gap-4 px-6 sm:px-8">
               <div className="text-white">
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--color-gold)]">
-                  Album
+                  {t("album_word")}
                 </span>
                 <h3 className="font-[var(--font-display)] text-2xl font-semibold sm:text-3xl">
                   {activeAlbumInfo.info.label}
                 </h3>
                 <p className="mt-0.5 text-xs text-white/75 sm:text-sm">
-                  {visible.length} {visible.length === 1 ? "photo" : "photos"}
+                  {visible.length} {visible.length === 1 ? t("photo_lower_one") : t("photo_lower_other")}
                 </p>
               </div>
               <button
                 onClick={() => openAlbum(null)}
                 className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
               >
-                <Icon name="x" className="h-3.5 w-3.5" /> Close Album
+                <Icon name="x" className="h-3.5 w-3.5" /> {t("close_album")}
               </button>
             </div>
           </div>

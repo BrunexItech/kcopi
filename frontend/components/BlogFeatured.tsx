@@ -7,10 +7,11 @@ import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { BlogPost, mediaUrl } from "@/lib/api";
 import { isIntroDismissed, subscribeIntroDismissed } from "@/lib/introSignal";
+import { useLanguage } from "@/lib/i18n";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  planning: "Trip Planning",
-  guide: "Travel Guide",
+const CATEGORY_LABEL_KEY: Record<string, "trip_planning" | "travel_guide"> = {
+  planning: "trip_planning",
+  guide: "travel_guide",
 };
 
 function readTime(body: string): number {
@@ -23,6 +24,7 @@ function formatDate(iso: string): string {
 }
 
 export default function BlogFeatured({ post }: { post: BlogPost }) {
+  const { t, tn } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const imageY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
@@ -58,17 +60,17 @@ export default function BlogFeatured({ post }: { post: BlogPost }) {
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent lg:bg-gradient-to-r" />
         <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-gold)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary-dark)] shadow-md">
-          <Icon name="star-filled" className="h-3 w-3" /> Latest Story
+          <Icon name="star-filled" className="h-3 w-3" /> {t("latest_story")}
         </span>
       </div>
 
       <div className="relative flex flex-col justify-center gap-5 p-8 sm:p-12 lg:p-14">
         <div className="flex flex-wrap items-center gap-3 text-xs text-white/70">
           <span className="rounded-full bg-white/10 px-3 py-1 font-semibold uppercase tracking-wide">
-            {CATEGORY_LABEL[post.category] ?? post.category}
+            {CATEGORY_LABEL_KEY[post.category] ? t(CATEGORY_LABEL_KEY[post.category]) : post.category}
           </span>
           <span className="flex items-center gap-1.5">
-            <Icon name="clock" className="h-3.5 w-3.5" /> {readTime(post.body)} min read
+            <Icon name="clock" className="h-3.5 w-3.5" /> {tn("tn_min_read", readTime(post.body))}
           </span>
           <span>{formatDate(post.created_at)}</span>
         </div>
@@ -85,7 +87,7 @@ export default function BlogFeatured({ post }: { post: BlogPost }) {
           href={`/blog/${post.slug}`}
           className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[var(--color-primary-dark)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-[var(--color-gold)]"
         >
-          Read the Full Story <Icon name="arrow-right" className="h-4 w-4" />
+          {t("read_full_story")} <Icon name="arrow-right" className="h-4 w-4" />
         </Link>
       </div>
     </motion.article>

@@ -20,6 +20,7 @@ const EMPTY: SiteSettings = {
   instagram_url: "",
   tiktok_url: "",
   facebook_url: "",
+  google_review_url: "",
 };
 
 export default function AdminSettingsPage() {
@@ -194,6 +195,24 @@ export default function AdminSettingsPage() {
                 icon="facebook"
               />
             </div>
+
+            <div className="my-8 h-px bg-[var(--color-line)]" />
+
+            <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
+              <Icon name="star-filled" className="h-5 w-5 text-[var(--color-accent)]" />
+              Google Reviews
+            </h2>
+            <p className="mb-5 text-sm text-[var(--color-ink-soft)]">
+              Your Google Business Profile short review link (looks like https://g.page/r/.../review). Once set,
+              the &quot;Leave a Review&quot; button on the /connect QR page sends guests straight there. Leave blank
+              to hide that button until your profile is ready.
+            </p>
+            <Field
+              label="Google Review URL"
+              value={settings.google_review_url}
+              onChange={(v) => setSettings({ ...settings, google_review_url: v })}
+              placeholder="https://g.page/r/xxxxxxxxxxxx/review"
+            />
 
             <StatusBanner status={status} />
 

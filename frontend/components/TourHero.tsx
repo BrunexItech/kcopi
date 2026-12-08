@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { mediaUrl, Tour } from "@/lib/api";
 import { formatDuration } from "@/lib/format";
@@ -5,11 +7,12 @@ import Icon from "@/components/Icon";
 import PriceTag from "@/components/PriceTag";
 import LoadingImage from "@/components/LoadingImage";
 import BackLink from "@/components/BackLink";
+import { useLanguage } from "@/lib/i18n";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  wildlife: "Wildlife Safari",
-  family: "Family Safari",
-  honeymoon: "Honeymoon Safari",
+const CATEGORY_LABEL_KEY: Record<string, "category_wildlife_safari" | "category_family_safari" | "category_honeymoon_safari"> = {
+  wildlife: "category_wildlife_safari",
+  family: "category_family_safari",
+  honeymoon: "category_honeymoon_safari",
 };
 
 // A single, full-viewport "boarding pass" hero: the entire trip summary is
@@ -19,6 +22,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 // actual travel ticket, reinforced with the Kcopi Global mark front and
 // centre, so it reads as a branded document rather than another web card.
 export default function TourHero({ tour }: { tour: Tour }) {
+  const { t } = useLanguage();
   const stats = [
     ["clock", formatDuration(tour.days, tour.nights)],
     ["map-pin", tour.destination_name],
@@ -28,7 +32,7 @@ export default function TourHero({ tour }: { tour: Tour }) {
 
   const highlights = tour.itinerary.slice(0, 4).map((d) => d.title);
   const extra = tour.itinerary.length - highlights.length;
-  const category = CATEGORY_LABEL[tour.category] ?? "Signature Safari";
+  const category = CATEGORY_LABEL_KEY[tour.category] ? t(CATEGORY_LABEL_KEY[tour.category]) : t("badge_signature");
 
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[var(--color-primary-dark)] text-white">
@@ -43,14 +47,14 @@ export default function TourHero({ tour }: { tour: Tour }) {
       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-[var(--color-primary-dark)]" />
 
       <div className="container-page relative z-10 flex items-center justify-between gap-4 pt-24 sm:pt-28">
-        <BackLink href="/tours" label="Back to Tours & Packages" />
+        <BackLink href="/tours" label={t("back_to_tours")} />
         <div className="hidden items-center gap-2 text-sm text-white/70 sm:flex">
           <Link href="/" className="hover:text-white">
-            Home
+            {t("breadcrumb_home")}
           </Link>
           <span>/</span>
           <Link href="/tours" className="hover:text-white">
-            Tours &amp; Packages
+            {t("breadcrumb_tours_packages")}
           </Link>
         </div>
       </div>
@@ -110,7 +114,7 @@ export default function TourHero({ tour }: { tour: Tour }) {
                   ))}
                   {extra > 0 && (
                     <span className="rounded-full bg-[var(--color-bg-alt)] px-3 py-1 text-xs font-semibold text-[var(--color-accent-dark)]">
-                      +{extra} more
+                      +{extra} {t("more_suffix")}
                     </span>
                   )}
                 </div>
@@ -118,16 +122,16 @@ export default function TourHero({ tour }: { tour: Tour }) {
 
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-[var(--color-line)] pt-5">
                 <div>
-                  <span className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">From</span>
+                  <span className="block text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{t("from_label")}</span>
                   <div className="flex items-baseline gap-1.5">
                     <b className="font-[var(--font-display)] text-2xl text-[var(--color-primary-dark)]">
                       <PriceTag usdAmount={tour.price_usd} />
                     </b>
-                    <span className="text-sm text-[var(--color-ink-soft)]">/ person</span>
+                    <span className="text-sm text-[var(--color-ink-soft)]">/ {t("per_person")}</span>
                   </div>
                 </div>
                 <Link href={`/contact?tour=${encodeURIComponent(tour.title)}`} className="btn btn-primary">
-                  Enquire &amp; Get a Custom Quote
+                  {t("enquire_custom_quote")}
                 </Link>
               </div>
             </div>

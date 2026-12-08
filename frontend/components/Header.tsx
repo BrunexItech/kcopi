@@ -101,7 +101,7 @@ export default function Header() {
           Kcopi Global
         </Link>
 
-        <nav className="hidden items-center gap-3 lg:flex xl:gap-5">
+        <nav className="hidden items-center gap-2.5 lg:flex xl:gap-5">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -122,7 +122,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3 lg:gap-4">
+        <div className="flex shrink-0 items-center gap-2 lg:gap-3">
           <SiteSearch solid={solid} />
           <div className="hidden items-center gap-2 sm:flex">
             <LanguageSwitcher solid={solid} />
@@ -136,7 +136,7 @@ export default function Header() {
           >
             <Icon name="phone" className="h-4 w-4" /> {phone_display}
           </a>
-          <Link href="/contact" className="btn btn-primary hidden !px-5 !py-2.5 !text-xs whitespace-nowrap sm:inline-flex">
+          <Link href="/contact" className="btn btn-primary hidden !px-5 !py-2.5 !text-xs whitespace-nowrap sm:inline-flex lg:hidden xl:inline-flex">
             {t("plan_my_safari")}
           </Link>
           <button

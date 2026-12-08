@@ -5,15 +5,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { api, Tour } from "@/lib/api";
 import { useLocalized } from "@/lib/useLocalized";
 import PackageCard from "@/components/PackageCard";
+import { useLanguage } from "@/lib/i18n";
 
-const CATEGORIES = [
-  { key: "all", label: "All Safaris" },
-  { key: "wildlife", label: "Wildlife" },
-  { key: "family", label: "Family" },
-  { key: "honeymoon", label: "Honeymoon" },
-];
+const CATEGORY_KEYS = [
+  { key: "all", labelKey: "filter_all" },
+  { key: "wildlife", labelKey: "filter_wildlife" },
+  { key: "family", labelKey: "filter_family" },
+  { key: "honeymoon", labelKey: "filter_honeymoon" },
+] as const;
 
 export default function TourFilter({ tours: initial }: { tours: Tour[] }) {
+  const { t } = useLanguage();
   const tours = useLocalized(initial, (lang) => api.getTours(undefined, lang));
   const [active, setActive] = useState("all");
   const filtered = active === "all" ? tours : tours.filter((t) => t.category === active);
@@ -21,7 +23,7 @@ export default function TourFilter({ tours: initial }: { tours: Tour[] }) {
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--color-surface)] p-4 shadow-sm">
-        {CATEGORIES.map((c) => (
+        {CATEGORY_KEYS.map((c) => (
           <button
             key={c.key}
             onClick={() => setActive(c.key)}
@@ -36,7 +38,7 @@ export default function TourFilter({ tours: initial }: { tours: Tour[] }) {
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
               />
             )}
-            <span className="relative z-10">{c.label}</span>
+            <span className="relative z-10">{t(c.labelKey)}</span>
           </button>
         ))}
       </div>

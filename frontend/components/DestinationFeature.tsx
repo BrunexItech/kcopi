@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { Destination, mediaUrl } from "@/lib/api";
 import Reveal from "@/components/Reveal";
+import { useLanguage } from "@/lib/i18n";
 
 // A full editorial spread per destination rather than another card in a
 // uniform grid — the grid treatment already lives on the homepage, so
@@ -17,6 +20,7 @@ export default function DestinationFeature({
   d: Destination;
   index: number;
 }) {
+  const { t, tn } = useLanguage();
   const reversed = index % 2 === 1;
 
   return (
@@ -49,7 +53,7 @@ export default function DestinationFeature({
           </div>
           <div className="absolute -bottom-5 right-5 rounded-2xl bg-[var(--color-surface)] px-5 py-4 text-center shadow-lg sm:right-8">
             <b className="block font-[var(--font-display)] text-2xl text-[var(--color-primary-dark)]">{d.tour_count}</b>
-            <span className="text-[10px] uppercase tracking-wide text-[var(--color-ink-soft)]">Safaris</span>
+            <span className="text-[10px] uppercase tracking-wide text-[var(--color-ink-soft)]">{t("safaris_word")}</span>
           </div>
         </div>
       </div>
@@ -71,11 +75,11 @@ export default function DestinationFeature({
 
         <div className="mt-5 flex items-center gap-2 text-sm text-[var(--color-ink-soft)]">
           <Icon name="sun" className="h-4 w-4 text-[var(--color-accent-dark)]" />
-          Best time to visit: <span className="font-semibold text-[var(--color-ink)]">{d.best_time}</span>
+          {t("best_time_to_visit")}: <span className="font-semibold text-[var(--color-ink)]">{d.best_time}</span>
         </div>
 
         <Link href={`/destinations/${d.slug}`} className="btn btn-primary mt-7 inline-flex">
-          Explore {d.name} <Icon name="arrow-right" className="h-4 w-4" />
+          {t("explore_word")} {d.name} <Icon name="arrow-right" className="h-4 w-4" />
         </Link>
       </div>
     </Reveal>

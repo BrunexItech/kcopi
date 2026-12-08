@@ -1,7 +1,11 @@
+"use client";
+
 import LoadingImage from "@/components/LoadingImage";
 import { MediaAsset, mediaUrl } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 
 export default function PromotionsStrip({ items }: { items: MediaAsset[] }) {
+  const { t } = useLanguage();
   if (items.length === 0) return null;
 
   return (
@@ -10,7 +14,7 @@ export default function PromotionsStrip({ items }: { items: MediaAsset[] }) {
         <div className="mb-5 flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[var(--color-gold)]" />
           <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-soft)]">
-            Current Offers
+            {t("current_offers")}
           </span>
         </div>
         <div className="flex gap-5 overflow-x-auto pb-2">

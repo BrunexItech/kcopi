@@ -22,7 +22,6 @@ export default function LanguageSwitcher({ solid }: { solid?: boolean }) {
         aria-expanded={open}
         aria-label="Change language"
       >
-        <span>{active.flag}</span>
         <span>{active.code.toUpperCase()}</span>
         <svg className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -48,7 +47,6 @@ export default function LanguageSwitcher({ solid }: { solid?: boolean }) {
                   l.code === lang ? "font-semibold text-[var(--color-accent-dark)]" : ""
                 }`}
               >
-                <span>{l.flag}</span>
                 <span>{l.label}</span>
               </button>
             </li>

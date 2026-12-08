@@ -235,6 +235,7 @@ class SiteSettingsOut(BaseModel):
     instagram_url: str
     tiktok_url: str
     facebook_url: str
+    google_review_url: str = ""
 
 
 class SiteSettingsUpdate(BaseModel):
@@ -244,6 +245,7 @@ class SiteSettingsUpdate(BaseModel):
     instagram_url: str = ""
     tiktok_url: str = ""
     facebook_url: str = ""
+    google_review_url: str = ""
 
 
 # ---------- Auth ----------

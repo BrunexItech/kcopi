@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import PageHero from "@/components/PageHero";
-import Icon from "@/components/Icon";
 import ContactForm from "./ContactForm";
+import ContactInfo from "./ContactInfo";
 import { api } from "@/lib/api";
 
 export const metadata: Metadata = {
@@ -19,14 +19,15 @@ export default async function ContactPage() {
     instagram_url: "",
     tiktok_url: "",
     facebook_url: "",
+    google_review_url: "",
   }));
   return (
     <>
       <PageHero
         image="/static/img/contact-hero.jpg"
-        crumb="Contact"
-        title="Let's Plan Your Safari"
-        description="Share a few details and a destination expert will reply within 24 hours with availability and a tailored quote. No payment is required to enquire."
+        crumbKey="nav_contact"
+        titleKey="contact_hero_title"
+        descriptionKey="contact_hero_desc"
         compact
       />
 
@@ -36,35 +37,7 @@ export default async function ContactPage() {
             <ContactForm />
           </Suspense>
 
-          <aside className="rounded-2xl bg-[var(--color-surface)] p-7 shadow-sm">
-            <h3 className="text-xl">Other Ways to Reach Us</h3>
-            <div className="mt-6 space-y-5">
-              {(
-                [
-                  ["phone", "Call / WhatsApp", settings.phone_display, `tel:${settings.phone_tel}`],
-                  ["mail", "Email", "info@kcopi.com", "mailto:info@kcopi.com"],
-                  ["map-pin", "Office", "P.O Box 363, Narok, Kenya", null],
-                  ["clock", "Response Time", "Within 24 hours, 7 days a week", null],
-                ] as const
-              ).map(([icon, title, value, href]) => (
-                <div key={title} className="flex gap-4">
-                  <span className="grid h-[52px] w-[52px] flex-shrink-0 place-items-center rounded-lg bg-[var(--color-bg-alt)] text-[var(--color-accent)]">
-                    <Icon name={icon} className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h4 className="font-semibold">{title}</h4>
-                    {href ? (
-                      <a href={href} className="text-[var(--color-ink-soft)] hover:text-[var(--color-accent)]">
-                        {value}
-                      </a>
-                    ) : (
-                      <p className="text-[var(--color-ink-soft)]">{value}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </aside>
+          <ContactInfo settings={settings} />
         </div>
       </section>
     </>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import Icon from "@/components/Icon";
+import { useLanguage } from "@/lib/i18n";
 
 const DESTINATIONS = [
   "Maasai Mara",
@@ -12,10 +13,10 @@ const DESTINATIONS = [
   "Tsavo East & West",
   "Lake Nakuru",
   "Diani Beach",
-  "Not sure yet, need advice",
 ];
 
 export default function ContactForm() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const prefillTour = searchParams.get("tour") || "";
 
@@ -42,7 +43,7 @@ export default function ContactForm() {
       setSent(true);
       form.reset();
     } catch {
-      setError("Something went wrong sending your enquiry. Please try again or call us directly.");
+      setError(t("form_error"));
     } finally {
       setSubmitting(false);
     }
@@ -54,10 +55,8 @@ export default function ContactForm() {
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
           <Icon name="check-circle" className="h-7 w-7" />
         </span>
-        <h3 className="mt-4 text-2xl">Thank you! Your message has been received.</h3>
-        <p className="mt-2 text-[var(--color-ink-soft)]">
-          A Kcopi Global destination expert will be in touch within 24 hours.
-        </p>
+        <h3 className="mt-4 text-2xl">{t("form_thanks_heading")}</h3>
+        <p className="mt-2 text-[var(--color-ink-soft)]">{t("form_thanks_sub")}</p>
       </div>
     );
   }
@@ -65,12 +64,12 @@ export default function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="rounded-2xl bg-[var(--color-surface)] p-6 shadow-md sm:p-10">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Full Name" name="name" required />
-        <Field label="Email Address" name="email" type="email" required />
-        <Field label="Phone / WhatsApp" name="phone" type="tel" />
+        <Field label={t("form_full_name")} name="name" required />
+        <Field label={t("form_email")} name="email" type="email" required />
+        <Field label={t("form_phone")} name="phone" type="tel" />
         <div className="flex flex-col gap-2">
           <label className="text-sm font-bold" htmlFor="destination">
-            Destination of Interest
+            {t("form_destination_interest")}
           </label>
           <select
             id="destination"
@@ -83,20 +82,21 @@ export default function ContactForm() {
                 {d}
               </option>
             ))}
+            <option value={t("form_destination_not_sure")}>{t("form_destination_not_sure")}</option>
           </select>
         </div>
-        <Field label="Preferred Travel Dates" name="dates" placeholder="e.g. 12–20 July 2027" />
-        <Field label="Number of Travellers" name="guests" type="number" placeholder="2" />
+        <Field label={t("form_travel_dates")} name="dates" placeholder={t("form_travel_dates_placeholder")} />
+        <Field label={t("form_num_travellers")} name="guests" type="number" placeholder="2" />
         <div className="col-span-full flex flex-col gap-2">
           <label className="text-sm font-bold" htmlFor="message">
-            Tell us about your trip
+            {t("form_tell_us")}
           </label>
           <textarea
             id="message"
             name="message"
             defaultValue={prefillTour ? `I'm interested in: ${prefillTour}\n\n` : ""}
             rows={5}
-            placeholder="Occasion, budget range, must-see wildlife, anything else that helps us plan..."
+            placeholder={t("form_message_placeholder")}
             className="rounded-lg border border-[var(--color-line)] bg-[var(--color-bg)] px-4 py-3.5"
           />
         </div>
@@ -105,14 +105,14 @@ export default function ContactForm() {
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
       <button type="submit" disabled={submitting} className="btn btn-primary mt-5 w-full disabled:opacity-60">
-        {submitting ? "Sending..." : "Send Enquiry"}
+        {submitting ? t("form_sending") : t("form_send_enquiry")}
       </button>
       <p className="mt-3 text-xs text-[var(--color-ink-soft)]">
-        By submitting, you agree to our{" "}
+        {t("form_privacy_note_pre")}
         <a href="/privacy" className="underline">
-          Privacy Policy
+          {t("form_privacy_policy")}
         </a>
-        . We never share your details with third parties.
+        {t("form_privacy_note_post")}
       </p>
     </form>
   );

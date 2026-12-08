@@ -2,17 +2,31 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FAQS } from "@/lib/faqs";
+import { useLanguage } from "@/lib/i18n";
+
+const FAQ_KEYS = [
+  ["faq_1_q", "faq_1_a"],
+  ["faq_2_q", "faq_2_a"],
+  ["faq_3_q", "faq_3_a"],
+  ["faq_4_q", "faq_4_a"],
+  ["faq_5_q", "faq_5_a"],
+  ["faq_6_q", "faq_6_a"],
+  ["faq_7_q", "faq_7_a"],
+  ["faq_8_q", "faq_8_a"],
+  ["faq_9_q", "faq_9_a"],
+] as const;
 
 export default function FaqAccordion() {
+  const { t } = useLanguage();
+  const faqs = useMemo(() => FAQ_KEYS.map(([qKey, aKey]) => [t(qKey), t(aKey)] as const), [t]);
   const [query, setQuery] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return FAQS;
-    return FAQS.filter(([question, answer]) => (question + answer).toLowerCase().includes(q));
-  }, [query]);
+    if (!q) return faqs;
+    return faqs.filter(([question, answer]) => (question + answer).toLowerCase().includes(q));
+  }, [query, faqs]);
 
   return (
     <div>
@@ -20,7 +34,7 @@ export default function FaqAccordion() {
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search questions..."
+        placeholder={t("faq_search_placeholder")}
         className="mb-8 w-full rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] px-5 py-4"
       />
       <div>

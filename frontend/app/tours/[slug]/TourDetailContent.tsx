@@ -9,6 +9,7 @@ import Icon from "@/components/Icon";
 import PriceTag from "@/components/PriceTag";
 import Reviews from "@/components/Reviews";
 import TourHero from "@/components/TourHero";
+import { useLanguage } from "@/lib/i18n";
 
 export default function TourDetailContent({
   slug,
@@ -21,6 +22,7 @@ export default function TourDetailContent({
   initialAllTours: Tour[];
   gallery: GalleryImage[];
 }) {
+  const { t } = useLanguage();
   const tour = useLocalized(initial, (lang) => api.getTour(slug, lang));
   const allTours = useLocalized(initialAllTours, (lang) => api.getTours(undefined, lang));
   const related = allTours.filter((t) => t.slug !== tour.slug).slice(0, 3);
@@ -36,11 +38,9 @@ export default function TourDetailContent({
       <section className="py-24">
         <div className="container-page">
           <div className="mx-auto mb-16 max-w-xl text-center">
-            <span className="eyebrow mx-auto">Day-by-Day Itinerary</span>
-            <h2 className="text-4xl">The Journey, Day by Day</h2>
-            <p className="mt-3 text-[var(--color-ink-soft)]">
-              A real sense of what each day on this safari actually looks like.
-            </p>
+            <span className="eyebrow mx-auto">{t("itinerary_eyebrow")}</span>
+            <h2 className="text-4xl">{t("itinerary_heading")}</h2>
+            <p className="mt-3 text-[var(--color-ink-soft)]">{t("itinerary_sub")}</p>
           </div>
 
           <div className="space-y-16 sm:space-y-20">
@@ -89,15 +89,15 @@ export default function TourDetailContent({
       <section className="bg-[var(--color-bg-alt)] py-24">
         <div className="container-page grid grid-cols-1 items-start gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16">
           <div>
-            <span className="eyebrow">Included</span>
-            <h2 className="text-4xl">What&apos;s Included</h2>
+            <span className="eyebrow">{t("included_eyebrow")}</span>
+            <h2 className="text-4xl">{t("included_heading")}</h2>
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
               {(
                 [
-                  ["car", "Transport", "4x4 safari vehicle with pop-up roof and dedicated driver-guide"],
-                  ["tent", "Accommodation", `${tour.nights} nights as per itinerary, full board`],
-                  ["utensils", "Meals", "All meals included while on safari"],
-                  ["ticket", "Park Fees", "All conservancy and national park entry fees"],
+                  ["car", t("included_transport_title"), t("included_transport_desc")],
+                  ["tent", t("included_accommodation_title"), `${tour.nights} ${t("included_accommodation_desc_suffix")}`],
+                  ["utensils", t("included_meals_title"), t("included_meals_desc")],
+                  ["ticket", t("included_parkfees_title"), t("included_parkfees_desc")],
                 ] as const
               ).map(([icon, title, desc]) => (
                 <div
@@ -126,12 +126,12 @@ export default function TourDetailContent({
               </b>
               <span className="text-[var(--color-ink-soft)]">/ person</span>
             </div>
-            <p className="mt-1 text-sm text-[var(--color-ink-soft)]">Based on double/twin occupancy, shared vehicle</p>
+            <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{t("based_on_occupancy")}</p>
             <hr className="my-5 border-[var(--color-line)]" />
             {[
-              ["Duration", `${tour.days} Days`],
-              ["Group size", tour.group_size],
-              ["Destination", tour.destination_name],
+              [t("duration_label"), `${tour.days} ${t("days_suffix")}`],
+              [t("group_size_label"), tour.group_size],
+              [t("destination_label"), tour.destination_name],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between py-2 text-sm">
                 <span>{label}</span>
@@ -139,15 +139,12 @@ export default function TourDetailContent({
               </div>
             ))}
             <Link href={`/contact?tour=${encodeURIComponent(tour.title)}`} className="btn btn-primary mt-5 w-full">
-              Enquire &amp; Get a Custom Quote
+              {t("enquire_custom_quote")}
             </Link>
             <a href="tel:+254712261111" className="btn btn-outline mt-3 w-full">
-              <Icon name="phone" className="h-4 w-4" /> Call an Expert
+              <Icon name="phone" className="h-4 w-4" /> {t("call_an_expert")}
             </a>
-            <p className="mt-4 text-xs text-[var(--color-ink-soft)]">
-              No payment required to enquire. Our team responds within 24 hours with availability and a tailored
-              quote.
-            </p>
+            <p className="mt-4 text-xs text-[var(--color-ink-soft)]">{t("no_payment_note")}</p>
           </aside>
         </div>
       </section>
@@ -155,8 +152,8 @@ export default function TourDetailContent({
       <section className="py-24">
         <div className="container-page">
           <div className="mb-12 max-w-xl">
-            <span className="eyebrow">Guest Stories</span>
-            <h2 className="text-4xl">Travellers on This Safari</h2>
+            <span className="eyebrow">{t("home_reviews_eyebrow")}</span>
+            <h2 className="text-4xl">{t("travellers_on_safari_heading")}</h2>
           </div>
           <Reviews tourSlug={tour.slug} limit={3} />
         </div>
@@ -165,8 +162,8 @@ export default function TourDetailContent({
       <section className="bg-[var(--color-bg-alt)] py-24">
         <div className="container-page">
           <div className="mb-12 max-w-xl">
-            <span className="eyebrow">You May Also Like</span>
-            <h2 className="text-4xl">Similar Safaris</h2>
+            <span className="eyebrow">{t("similar_safaris_eyebrow")}</span>
+            <h2 className="text-4xl">{t("similar_safaris_heading")}</h2>
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((t) => (

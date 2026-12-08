@@ -1,23 +1,40 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import LoadingImage from "@/components/LoadingImage";
 import { mediaUrl } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
+
+type DictKey = Parameters<ReturnType<typeof useLanguage>["t"]>[0];
 
 export default function PageHero({
   image,
   crumb,
   title,
   description,
+  crumbKey,
+  titleKey,
+  descriptionKey,
   compact = false,
   parent,
 }: {
   image: string;
-  crumb: string;
-  title: ReactNode;
+  crumb?: string;
+  title?: ReactNode;
   description?: string;
+  /** For static-copy pages: translated via the dictionary instead of passed literally. */
+  crumbKey?: DictKey;
+  titleKey?: DictKey;
+  descriptionKey?: DictKey;
   compact?: boolean;
-  parent?: { label: string; href: string };
+  parent?: { label: string; href: string } | { labelKey: DictKey; href: string };
 }) {
+  const { t } = useLanguage();
+  const resolvedCrumb = crumbKey ? t(crumbKey) : crumb;
+  const resolvedTitle = titleKey ? t(titleKey) : title;
+  const resolvedDescription = descriptionKey ? t(descriptionKey) : description;
+  const resolvedParent = parent ? { href: parent.href, label: "labelKey" in parent ? t(parent.labelKey) : parent.label } : null;
   return (
     <section
       className={`relative overflow-hidden bg-[var(--color-primary-dark)] text-white ${compact ? "py-20 sm:py-28" : "py-28 sm:py-40"}`}
@@ -27,21 +44,21 @@ export default function PageHero({
       <div className="container-page relative">
         <div className="mb-4 flex items-center gap-2 text-sm text-white/80">
           <Link href="/" className="hover:text-white">
-            Home
+            {t("breadcrumb_home")}
           </Link>
           <span>/</span>
-          {parent && (
+          {resolvedParent && (
             <>
-              <Link href={parent.href} className="hover:text-white">
-                {parent.label}
+              <Link href={resolvedParent.href} className="hover:text-white">
+                {resolvedParent.label}
               </Link>
               <span>/</span>
             </>
           )}
-          <span>{crumb}</span>
+          <span>{resolvedCrumb}</span>
         </div>
-        <h1 className="max-w-2xl text-4xl text-white sm:text-5xl lg:text-6xl">{title}</h1>
-        {description && <p className="mt-4 max-w-xl text-white/85">{description}</p>}
+        <h1 className="max-w-2xl text-4xl text-white sm:text-5xl lg:text-6xl">{resolvedTitle}</h1>
+        {resolvedDescription && <p className="mt-4 max-w-xl text-white/85">{resolvedDescription}</p>}
       </div>
     </section>
   );

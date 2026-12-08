@@ -30,7 +30,9 @@ type IconName =
   | "eye"
   | "eye-off"
   | "bell"
-  | "trash";
+  | "trash"
+  | "qr-code"
+  | "download";
 
 // A single small, consistent stroke-icon set so nothing on the site needs an
 // emoji — every icon shares the same viewBox, weight and line style.
@@ -286,6 +288,23 @@ export default function Icon({ name, className = "h-5 w-5" }: { name: IconName; 
           <path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2" />
           <path d="M6.5 7l.7 12a2 2 0 0 0 2 1.9h5.6a2 2 0 0 0 2-1.9l.7-12" />
           <path d="M10 11v6M14 11v6" />
+        </svg>
+      );
+    case "qr-code":
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...stroke}>
+          <rect x="3.5" y="3.5" width="6" height="6" rx="1" />
+          <rect x="14.5" y="3.5" width="6" height="6" rx="1" />
+          <rect x="3.5" y="14.5" width="6" height="6" rx="1" />
+          <path d="M14.5 14.5h3v3h-3zM20.5 14.5v3M14.5 20.5h3M20.5 20.5v.01" />
+        </svg>
+      );
+    case "download":
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...stroke}>
+          <path d="M12 3.5v11" />
+          <path d="M8 11l4 4 4-4" />
+          <path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" />
         </svg>
       );
     default:

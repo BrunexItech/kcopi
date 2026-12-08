@@ -6,6 +6,7 @@ import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { Tour, mediaUrl } from "@/lib/api";
 import { useCurrency } from "@/lib/currency";
+import { useLanguage } from "@/lib/i18n";
 import { formatDuration } from "@/lib/format";
 
 // A sticky stack of cards, matching exclusive360's effect: every card pins at
@@ -15,10 +16,10 @@ import { formatDuration } from "@/lib/format";
 // real navigation to the tour's own page (/tours/[slug]) rather than an
 // inline expand — so clicking it actually takes you to a distinct page
 // instead of unfolding more of the same listing page.
-const CATEGORY_BADGE: Record<string, string> = {
-  wildlife: "Wildlife Safari",
-  family: "Family Favourite",
-  honeymoon: "Romantic Escape",
+const CATEGORY_BADGE_KEY: Record<string, "badge_wildlife" | "badge_family" | "badge_honeymoon"> = {
+  wildlife: "badge_wildlife",
+  family: "badge_family",
+  honeymoon: "badge_honeymoon",
 };
 
 const CATEGORY_COLOR: Record<string, string> = {
@@ -28,7 +29,8 @@ const CATEGORY_COLOR: Record<string, string> = {
 };
 
 export default function PackageCard({ t, index }: { t: Tour; index: number }) {
-  const badge = CATEGORY_BADGE[t.category] ?? "Signature Safari";
+  const { t: tr } = useLanguage();
+  const badge = CATEGORY_BADGE_KEY[t.category] ? tr(CATEGORY_BADGE_KEY[t.category]) : tr("badge_signature");
   const accent = CATEGORY_COLOR[t.category] ?? "var(--color-primary-dark)";
   const { format } = useCurrency();
 
@@ -92,7 +94,7 @@ export default function PackageCard({ t, index }: { t: Tour; index: number }) {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-light text-[var(--color-ink)] sm:text-3xl">{format(t.price_usd)}</div>
-                  <div className="text-xs font-light text-[var(--color-ink-soft)]">per person</div>
+                  <div className="text-xs font-light text-[var(--color-ink-soft)]">{tr("per_person")}</div>
                 </div>
               </div>
 
@@ -112,7 +114,7 @@ export default function PackageCard({ t, index }: { t: Tour; index: number }) {
             </div>
 
             <span className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--color-bg-alt)] py-2 text-center text-sm font-medium text-[var(--color-ink)] transition group-hover:bg-[var(--color-gold)]/30">
-              View Full Details <Icon name="arrow-right" className="h-3.5 w-3.5" />
+              {tr("view_full_details")} <Icon name="arrow-right" className="h-3.5 w-3.5" />
             </span>
           </div>
         </div>

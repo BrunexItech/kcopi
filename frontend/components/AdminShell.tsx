@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/admin/media", label: "Media Library" },
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/newsletter", label: "Newsletter" },
+  { href: "/admin/poster", label: "QR Poster" },
   { href: "/admin/settings", label: "Settings" },
 ];
 

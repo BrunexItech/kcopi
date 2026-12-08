@@ -4,13 +4,15 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import BlogCard from "@/components/BlogCard";
 import { BlogPost } from "@/lib/api";
+import { useLanguage } from "@/lib/i18n";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  planning: "Trip Planning",
-  guide: "Travel Guide",
+const CATEGORY_LABEL_KEY: Record<string, "trip_planning" | "travel_guide"> = {
+  planning: "trip_planning",
+  guide: "travel_guide",
 };
 
 export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
+  const { t } = useLanguage();
   const categories = useMemo(() => {
     const seen = Array.from(new Set(posts.map((p) => p.category)));
     return ["all", ...seen];
@@ -39,7 +41,9 @@ export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
                   transition={{ type: "spring", stiffness: 400, damping: 32 }}
                 />
               )}
-              <span className="relative z-10">{cat === "all" ? "All Articles" : CATEGORY_LABEL[cat] ?? cat}</span>
+              <span className="relative z-10">
+                {cat === "all" ? t("all_articles") : CATEGORY_LABEL_KEY[cat] ? t(CATEGORY_LABEL_KEY[cat]) : cat}
+              </span>
             </button>
           ))}
         </div>
@@ -63,7 +67,7 @@ export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
       </motion.div>
 
       {filtered.length === 0 && (
-        <p className="py-10 text-center text-[var(--color-ink-soft)]">No articles in this category yet.</p>
+        <p className="py-10 text-center text-[var(--color-ink-soft)]">{t("no_articles_category")}</p>
       )}
     </div>
   );

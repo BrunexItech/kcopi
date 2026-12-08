@@ -6,12 +6,7 @@ import LoadingImage from "@/components/LoadingImage";
 import Icon from "@/components/Icon";
 import { Tour, mediaUrl } from "@/lib/api";
 import { useCurrency } from "@/lib/currency";
-
-const CATEGORY_BADGE: Record<string, string> = {
-  wildlife: "Wildlife Safari",
-  family: "Family Favourite",
-  honeymoon: "Romantic Escape",
-};
+import { useLanguage } from "@/lib/i18n";
 
 const CATEGORY_COLOR: Record<string, string> = {
   wildlife: "var(--color-primary)",
@@ -33,8 +28,15 @@ const PREVIEW_CLIPS: Record<string, string> = {
   "tsavo-nakuru-explorer": "/static/video/hero-giraffe.mp4",
 };
 
+const CATEGORY_BADGE_KEY: Record<string, "badge_wildlife" | "badge_family" | "badge_honeymoon"> = {
+  wildlife: "badge_wildlife",
+  family: "badge_family",
+  honeymoon: "badge_honeymoon",
+};
+
 export default function TourCard({ t }: { t: Tour }) {
-  const badge = CATEGORY_BADGE[t.category] ?? "Signature Safari";
+  const { t: tr, tn } = useLanguage();
+  const badge = CATEGORY_BADGE_KEY[t.category] ? tr(CATEGORY_BADGE_KEY[t.category]) : tr("badge_signature");
   const accent = CATEGORY_COLOR[t.category] ?? "var(--color-primary-dark)";
   const { format } = useCurrency();
   const [hovering, setHovering] = useState(false);
@@ -77,7 +79,7 @@ export default function TourCard({ t }: { t: Tour }) {
           {badge}
         </span>
         <span className="absolute right-3.5 top-3.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[var(--color-primary-dark)] shadow-md">
-          {t.days}-Day Safari
+          {tn("tn_day_safari", t.days)}
         </span>
       </div>
 
@@ -106,13 +108,15 @@ export default function TourCard({ t }: { t: Tour }) {
 
         <div className="mt-auto flex items-center justify-between border-t border-[var(--color-line)] pt-3.5">
           <div>
-            <span className="block text-[0.7rem] uppercase text-[var(--color-ink-soft)]">From / per person</span>
+            <span className="block text-[0.7rem] uppercase text-[var(--color-ink-soft)]">
+              {tr("from_label")} / {tr("per_person")}
+            </span>
             <b className="font-[var(--font-display)] text-2xl text-[var(--color-primary-dark)]">
               {format(t.price_usd)}
             </b>
           </div>
           <Link href={`/tours/${t.slug}`} className="btn btn-primary !px-4 !py-2 !text-xs">
-            View Details <Icon name="arrow-right" className="h-3.5 w-3.5" />
+            {tr("view_details")} <Icon name="arrow-right" className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

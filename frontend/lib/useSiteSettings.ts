@@ -13,6 +13,7 @@ const DEFAULTS: SiteSettings = {
   instagram_url: "",
   tiktok_url: "",
   facebook_url: "",
+  google_review_url: "",
 };
 
 let cached: SiteSettings | null = null;
