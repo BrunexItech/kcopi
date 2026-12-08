@@ -133,4 +133,20 @@ def create_enquiry(
         f"New enquiry from {enquiry.name}",
         f"{enquiry.destination or 'General enquiry'} · {enquiry.guests or '?'} guest(s)",
     )
+    background_tasks.add_task(
+        send_email,
+        enquiry.email,
+        "We've received your enquiry - Kcopi Global",
+        f"Hi {enquiry.name},\n\n"
+        "Thanks for reaching out to Kcopi Global! We've received your enquiry and one of our "
+        "safari specialists will get back to you shortly.\n\n"
+        "Here's a summary of what you sent us:\n\n"
+        f"Destination: {enquiry.destination or '-'}\n"
+        f"Dates: {enquiry.dates or '-'}\n"
+        f"Guests: {enquiry.guests or '-'}\n"
+        f"Message: {enquiry.message or '-'}\n\n"
+        "If you need to reach us sooner, just reply to this email.\n\n"
+        "Asante sana,\n"
+        "The Kcopi Global Team",
+    )
     return enquiry
