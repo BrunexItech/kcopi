@@ -344,6 +344,7 @@ def admin_update_settings(payload: schemas.SiteSettingsUpdate, db: Session = Dep
     settings.instagram_url = payload.instagram_url
     settings.tiktok_url = payload.tiktok_url
     settings.facebook_url = payload.facebook_url
+    settings.google_review_url = payload.google_review_url
     db.commit()
     db.refresh(settings)
     return settings
