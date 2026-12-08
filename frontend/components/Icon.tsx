@@ -32,7 +32,8 @@ type IconName =
   | "bell"
   | "trash"
   | "qr-code"
-  | "download";
+  | "download"
+  | "chevron-down";
 
 // A single small, consistent stroke-icon set so nothing on the site needs an
 // emoji — every icon shares the same viewBox, weight and line style.
@@ -305,6 +306,12 @@ export default function Icon({ name, className = "h-5 w-5" }: { name: IconName; 
           <path d="M12 3.5v11" />
           <path d="M8 11l4 4 4-4" />
           <path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" />
+        </svg>
+      );
+    case "chevron-down":
+      return (
+        <svg viewBox="0 0 24 24" className={className} {...stroke}>
+          <path d="M5.5 9l6.5 6.5L18.5 9" />
         </svg>
       );
     default:

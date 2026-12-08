@@ -12,6 +12,7 @@ export default function AdminNewsletterPage() {
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [subscribersOpen, setSubscribersOpen] = useState(false);
 
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -120,11 +121,20 @@ export default function AdminNewsletterPage() {
         </section>
 
         <section className="lg:col-span-2 overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm">
-          <div className="border-b border-[var(--color-line)] p-5">
-            <h2 className="text-lg font-semibold">Subscribers</h2>
-          </div>
+          <button
+            onClick={() => setSubscribersOpen((v) => !v)}
+            className="flex w-full items-center justify-between gap-4 border-b border-[var(--color-line)] p-5 text-left"
+          >
+            <h2 className="text-lg font-semibold">
+              Subscribers{!loading && ` (${subscribers.length})`}
+            </h2>
+            <Icon
+              name="chevron-down"
+              className={`h-5 w-5 flex-shrink-0 text-[var(--color-ink-soft)] transition-transform ${subscribersOpen ? "rotate-180" : ""}`}
+            />
+          </button>
 
-          {loading ? (
+          {!subscribersOpen ? null : loading ? (
             <LoadingOverlay />
           ) : subscribers.length === 0 ? (
             <p className="p-5 text-sm text-[var(--color-ink-soft)]">No subscribers yet.</p>
