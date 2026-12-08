@@ -94,7 +94,7 @@ export default function PackageCard({ t, index }: { t: Tour; index: number }) {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-light text-[var(--color-ink)] sm:text-3xl">{format(t.price_usd)}</div>
-                  <div className="text-xs font-light text-[var(--color-ink-soft)]">{tr("per_person")}</div>
+                  <div className="text-xs font-light text-[var(--color-ink-soft)]">{tr("per_person_note")}</div>
                 </div>
               </div>
 

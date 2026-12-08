@@ -109,7 +109,7 @@ export default function TourCard({ t }: { t: Tour }) {
         <div className="mt-auto flex items-center justify-between border-t border-[var(--color-line)] pt-3.5">
           <div>
             <span className="block text-[0.7rem] uppercase text-[var(--color-ink-soft)]">
-              {tr("from_label")} / {tr("per_person")}
+              {tr("from_label")} / {tr("per_person_note")}
             </span>
             <b className="font-[var(--font-display)] text-2xl text-[var(--color-primary-dark)]">
               {format(t.price_usd)}

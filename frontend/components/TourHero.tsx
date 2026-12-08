@@ -127,7 +127,7 @@ export default function TourHero({ tour }: { tour: Tour }) {
                     <b className="font-[var(--font-display)] text-2xl text-[var(--color-primary-dark)]">
                       <PriceTag usdAmount={tour.price_usd} />
                     </b>
-                    <span className="text-sm text-[var(--color-ink-soft)]">/ {t("per_person")}</span>
+                    <span className="text-sm text-[var(--color-ink-soft)]">/ {t("per_person_note")}</span>
                   </div>
                 </div>
                 <Link href={`/contact?tour=${encodeURIComponent(tour.title)}`} className="btn btn-primary">
