@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import { Toaster } from "react-hot-toast";
 import NotificationBell from "@/components/NotificationBell";
 import ConfirmProvider from "@/components/ConfirmDialog";
 import { adminApi } from "@/lib/api";
@@ -39,6 +40,21 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   return (
     <ConfirmProvider>
+    <Toaster
+      position="top-right"
+      toastOptions={{
+        duration: 3500,
+        style: {
+          background: "var(--color-surface)",
+          color: "var(--color-ink)",
+          border: "1px solid var(--color-line)",
+          boxShadow: "0 10px 30px -10px rgba(0,0,0,0.25)",
+          fontSize: "0.875rem",
+        },
+        success: { iconTheme: { primary: "#16a34a", secondary: "#fff" } },
+        error: { iconTheme: { primary: "#dc2626", secondary: "#fff" } },
+      }}
+    />
     <div className="min-h-screen bg-[var(--color-bg-alt)]">
       <div className="border-b border-[var(--color-line)] bg-[var(--color-primary-dark)] text-white">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-4">

@@ -39,6 +39,7 @@ export default function ContactForm() {
         dates: String(data.get("dates") || ""),
         guests: data.get("guests") ? Number(data.get("guests")) : undefined,
         message: String(data.get("message") || ""),
+        source: prefillTour ? "tour_enquiry" : "contact_page",
       });
       setSent(true);
       form.reset();

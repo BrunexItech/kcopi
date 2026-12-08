@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, Enquiry } from "@/lib/api";
@@ -10,6 +11,26 @@ const STATUS_COLORS: Record<string, string> = {
   contacted: "bg-[var(--color-gold)] text-[var(--color-primary-dark)]",
   closed: "bg-[var(--color-ink-soft)] text-white",
 };
+
+const SOURCE_LABELS: Record<string, string> = {
+  contact_page: "Contact Page",
+  tour_enquiry: "Tour Page",
+  qr_budget: "QR Code · Budget",
+};
+
+const SOURCE_COLORS: Record<string, string> = {
+  contact_page: "bg-[var(--color-bg-alt)] text-[var(--color-ink-soft)]",
+  tour_enquiry: "bg-[var(--color-primary)]/10 text-[var(--color-primary-dark)]",
+  qr_budget: "bg-emerald-50 text-emerald-700",
+};
+
+function sourceLabel(source?: string) {
+  return SOURCE_LABELS[source || "contact_page"] || SOURCE_LABELS.contact_page;
+}
+
+function sourceColor(source?: string) {
+  return SOURCE_COLORS[source || "contact_page"] || SOURCE_COLORS.contact_page;
+}
 
 export default function AdminEnquiriesPage() {
   const confirm = useConfirm();
@@ -27,8 +48,13 @@ export default function AdminEnquiriesPage() {
   useEffect(load, []);
 
   async function updateStatus(id: number, status: string) {
-    await adminApi.updateEnquiryStatus(id, status);
-    load();
+    try {
+      await adminApi.updateEnquiryStatus(id, status);
+      toast.success(`Marked as ${status}.`);
+      load();
+    } catch {
+      toast.error("Couldn't update status. Please try again.");
+    }
   }
 
   async function handleDelete(id: number) {
@@ -39,8 +65,13 @@ export default function AdminEnquiriesPage() {
       tone: "danger",
     });
     if (!ok) return;
-    await adminApi.deleteEnquiry(id);
-    load();
+    try {
+      await adminApi.deleteEnquiry(id);
+      toast.success("Enquiry deleted.");
+      load();
+    } catch {
+      toast.error("Couldn't delete the enquiry. Please try again.");
+    }
   }
 
   return (
@@ -59,12 +90,17 @@ export default function AdminEnquiriesPage() {
                 <div>
                   <h3 className="font-semibold">{e.name}</h3>
                   <p className="text-sm text-[var(--color-ink-soft)]">
-                    {e.email} {e.phone && `· ${e.phone}`}
+                    {e.email || "—"} {e.phone && `· ${e.phone}`}
                   </p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLORS[e.status] || ""}`}>
-                  {e.status}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${sourceColor(e.source)}`}>
+                    {sourceLabel(e.source)}
+                  </span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLORS[e.status] || ""}`}>
+                    {e.status}
+                  </span>
+                </div>
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
                 <div>
@@ -88,7 +124,12 @@ export default function AdminEnquiriesPage() {
                   <dd>{new Date(e.created_at).toLocaleDateString()}</dd>
                 </div>
               </dl>
-              {e.message && <p className="mt-3 text-sm text-[var(--color-ink-soft)]">{e.message}</p>}
+              {e.message && (
+                <p className="mt-3 text-sm text-[var(--color-ink-soft)]">
+                  <span className="font-semibold text-[var(--color-ink)]">What they want: </span>
+                  {e.message}
+                </p>
+              )}
               <div className="mt-4 flex gap-2">
                 {["new", "contacted", "closed"].map((s) => (
                   <button

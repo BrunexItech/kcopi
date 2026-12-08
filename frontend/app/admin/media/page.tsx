@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingImage from "@/components/LoadingImage";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -30,16 +31,24 @@ export default function AdminMediaPage() {
     setUploading(true);
     try {
       await adminApi.uploadMedia(file, title, category);
+      toast.success("Media uploaded.");
       setTitle("");
       load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
     }
   }
 
   async function handleToggleActive(item: MediaAsset) {
-    await adminApi.setMediaActive(item.id, item.active !== 1);
-    load();
+    try {
+      await adminApi.setMediaActive(item.id, item.active !== 1);
+      toast.success(item.active === 1 ? "Deactivated." : "Activated.");
+      load();
+    } catch {
+      toast.error("Couldn't update. Please try again.");
+    }
   }
 
   async function handleDelete(id: number) {
@@ -50,8 +59,13 @@ export default function AdminMediaPage() {
       tone: "danger",
     });
     if (!ok) return;
-    await adminApi.deleteMedia(id);
-    load();
+    try {
+      await adminApi.deleteMedia(id);
+      toast.success("Media deleted.");
+      load();
+    } catch {
+      toast.error("Couldn't delete the media asset. Please try again.");
+    }
   }
 
   return (

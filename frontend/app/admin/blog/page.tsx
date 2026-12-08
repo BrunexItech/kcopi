@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -40,11 +41,15 @@ export default function AdminBlogPage() {
     try {
       if (editing.id) {
         await adminApi.updateBlogPost(editing.id, editing);
+        toast.success("Article updated.");
       } else {
         await adminApi.createBlogPost(editing);
+        toast.success("Article added.");
       }
       setEditing(null);
       load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Save failed");
     } finally {
       setSaving(false);
     }
@@ -58,8 +63,13 @@ export default function AdminBlogPage() {
       tone: "danger",
     });
     if (!ok) return;
-    await adminApi.deleteBlogPost(id);
-    load();
+    try {
+      await adminApi.deleteBlogPost(id);
+      toast.success("Article deleted.");
+      load();
+    } catch {
+      toast.error("Couldn't delete the article. Please try again.");
+    }
   }
 
   async function togglePublished(post: BlogPost) {

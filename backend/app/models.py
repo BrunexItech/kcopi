@@ -68,13 +68,14 @@ class Enquiry(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
-    email = Column(String, nullable=False)
+    email = Column(String, nullable=False, default="")
     phone = Column(String, nullable=True, default="")
     destination = Column(String, nullable=True, default="")
     dates = Column(String, nullable=True, default="")
     guests = Column(Integer, nullable=True)
     message = Column(Text, nullable=True, default="")
     budget = Column(String, nullable=True, default="")
+    source = Column(String, nullable=False, default="contact_page")  # contact_page | tour_enquiry | qr_budget
     status = Column(String, nullable=False, default="new")  # new | contacted | closed
     created_at = Column(DateTime, default=now_utc)
 

@@ -62,13 +62,14 @@ export interface SiteSettings {
 export interface Enquiry {
   id: number;
   name: string;
-  email: string;
+  email?: string;
   phone?: string;
   destination?: string;
   dates?: string;
   guests?: number | null;
   message?: string;
   budget?: string;
+  source?: string;
   status: string;
   created_at: string;
 }
@@ -157,13 +158,14 @@ export const api = {
     apiFetch<{ status: string }>("/api/newsletter", { method: "POST", body: JSON.stringify({ email }) }),
   createEnquiry: (data: {
     name: string;
-    email: string;
+    email?: string;
     phone?: string;
     destination?: string;
     dates?: string;
     guests?: number;
     message?: string;
     budget?: string;
+    source?: string;
   }) =>
     apiFetch<Enquiry>("/api/enquiries", {
       method: "POST",

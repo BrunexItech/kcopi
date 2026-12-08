@@ -117,44 +117,81 @@ def create_enquiry(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
-    enquiry = Enquiry(**payload.model_dump())
+    data = payload.model_dump()
+    data["email"] = data.get("email") or ""
+    enquiry = Enquiry(**data)
     db.add(enquiry)
     db.commit()
     db.refresh(enquiry)
-    background_tasks.add_task(
-        send_email,
-        ADMIN_EMAIL,
-        f"New enquiry from {enquiry.name}",
-        "A new enquiry was submitted on the website:\n\n"
-        f"Name: {enquiry.name}\n"
-        f"Email: {enquiry.email}\n"
-        f"Phone: {enquiry.phone or '-'}\n"
-        f"Destination: {enquiry.destination or '-'}\n"
-        f"Dates: {enquiry.dates or '-'}\n"
-        f"Guests: {enquiry.guests or '-'}\n"
-        f"Budget: {enquiry.budget or '-'}\n"
-        f"Message: {enquiry.message or '-'}\n",
-    )
+
+    is_budget = enquiry.source == "qr_budget"
+
+    if is_budget:
+        background_tasks.add_task(
+            send_email,
+            ADMIN_EMAIL,
+            f"New budget submission from {enquiry.name}",
+            "A guest shared their budget after scanning the QR poster:\n\n"
+            f"Name: {enquiry.name}\n"
+            f"Email: {enquiry.email or '-'}\n"
+            f"Phone: {enquiry.phone or '-'}\n"
+            f"Budget: {enquiry.budget or '-'}\n"
+            f"Notes: {enquiry.message or '-'}\n",
+        )
+    else:
+        background_tasks.add_task(
+            send_email,
+            ADMIN_EMAIL,
+            f"New enquiry from {enquiry.name}",
+            "A new enquiry was submitted on the website:\n\n"
+            f"Name: {enquiry.name}\n"
+            f"Email: {enquiry.email or '-'}\n"
+            f"Phone: {enquiry.phone or '-'}\n"
+            f"Destination: {enquiry.destination or '-'}\n"
+            f"Dates: {enquiry.dates or '-'}\n"
+            f"Guests: {enquiry.guests or '-'}\n"
+            f"Budget: {enquiry.budget or '-'}\n"
+            f"Message: {enquiry.message or '-'}\n",
+        )
+
     background_tasks.add_task(
         send_push_to_admins,
-        f"New enquiry from {enquiry.name}",
-        f"{enquiry.destination or 'General enquiry'} · {enquiry.guests or '?'} guest(s)"
+        f"New budget submission from {enquiry.name}" if is_budget else f"New enquiry from {enquiry.name}",
+        f"Budget: {enquiry.budget or '-'}"
+        if is_budget
+        else f"{enquiry.destination or 'General enquiry'} · {enquiry.guests or '?'} guest(s)"
         + (f" · Budget: {enquiry.budget}" if enquiry.budget else ""),
     )
-    background_tasks.add_task(
-        send_email,
-        enquiry.email,
-        "We've received your enquiry - Kcopi Global",
-        f"Hi {enquiry.name},\n\n"
-        "Thanks for reaching out to Kcopi Global! We've received your enquiry and one of our "
-        "safari specialists will get back to you shortly.\n\n"
-        "Here's a summary of what you sent us:\n\n"
-        f"Destination: {enquiry.destination or '-'}\n"
-        f"Dates: {enquiry.dates or '-'}\n"
-        f"Guests: {enquiry.guests or '-'}\n"
-        f"Message: {enquiry.message or '-'}\n\n"
-        "If you need to reach us sooner, just reply to this email.\n\n"
-        "Asante sana,\n"
-        "The Kcopi Global Team",
-    )
+
+    if is_budget and enquiry.email:
+        background_tasks.add_task(
+            send_email,
+            enquiry.email,
+            "We've received your budget - Kcopi Global",
+            f"Hi {enquiry.name},\n\n"
+            "Thanks for sharing your budget with Kcopi Global! One of our safari specialists will put "
+            "together options that fit and get back to you shortly.\n\n"
+            f"Budget: {enquiry.budget or '-'}\n"
+            + (f"Notes: {enquiry.message}\n" if enquiry.message else "")
+            + "\nIf you need to reach us sooner, just reply to this email.\n\n"
+            "Asante sana,\n"
+            "The Kcopi Global Team",
+        )
+    elif not is_budget and enquiry.email:
+        background_tasks.add_task(
+            send_email,
+            enquiry.email,
+            "We've received your enquiry - Kcopi Global",
+            f"Hi {enquiry.name},\n\n"
+            "Thanks for reaching out to Kcopi Global! We've received your enquiry and one of our "
+            "safari specialists will get back to you shortly.\n\n"
+            "Here's a summary of what you sent us:\n\n"
+            f"Destination: {enquiry.destination or '-'}\n"
+            f"Dates: {enquiry.dates or '-'}\n"
+            f"Guests: {enquiry.guests or '-'}\n"
+            f"Message: {enquiry.message or '-'}\n\n"
+            "If you need to reach us sooner, just reply to this email.\n\n"
+            "Asante sana,\n"
+            "The Kcopi Global Team",
+        )
     return enquiry

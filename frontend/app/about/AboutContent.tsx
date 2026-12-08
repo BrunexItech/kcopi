@@ -19,6 +19,7 @@ const VALUE_KEYS = [
   ["globe", "value_2_title", "value_2_desc"],
   ["users", "value_3_title", "value_3_desc"],
   ["star", "value_4_title", "value_4_desc"],
+  ["chat", "value_5_title", "value_5_desc"],
 ] as const;
 
 const FOUNDER_PARAGRAPH_KEYS = ["founder_p1", "founder_p2", "founder_p3", "founder_p4", "founder_p5", "founder_p6"] as const;
@@ -80,7 +81,7 @@ export default function AboutContent({ galleryPreview }: { galleryPreview: Galle
             <span className="eyebrow mx-auto">{t("about_values_eyebrow")}</span>
             <h2 className="text-4xl">{t("about_values_heading")}</h2>
           </div>
-          <div className="grid grid-cols-2 gap-7 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-7 sm:grid-cols-3 lg:grid-cols-5">
             {VALUE_KEYS.map(([icon, titleKey, descKey]) => (
               <div key={titleKey} className="flex flex-col items-start gap-3">
                 <span className="grid h-[52px] w-[52px] place-items-center rounded-lg bg-[var(--color-bg)] text-[var(--color-accent)]">

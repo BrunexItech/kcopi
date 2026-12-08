@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -53,13 +54,17 @@ export default function AdminDestinationsPage() {
       };
       if (editing.id) {
         await adminApi.updateDestination(editing.id, payload);
+        toast.success("Destination updated.");
       } else {
         await adminApi.createDestination(payload as Destination);
+        toast.success("Destination added.");
       }
       setEditing(null);
       load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Save failed");
+      const msg = e instanceof Error ? e.message : "Save failed";
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -71,8 +76,13 @@ export default function AdminDestinationsPage() {
       tone: "danger",
     });
     if (!ok) return;
-    await adminApi.deleteDestination(id);
-    load();
+    try {
+      await adminApi.deleteDestination(id);
+      toast.success("Destination deleted.");
+      load();
+    } catch {
+      toast.error("Couldn't delete the destination. Please try again.");
+    }
   }
 
   async function handleUpload(file: File, field: "hero_image" | "split_image" | "cta_image") {

@@ -1,27 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { api, mediaUrl, MediaAsset, SiteSettings } from "@/lib/api";
-import LoadingImage from "@/components/LoadingImage";
+import { useState } from "react";
+import { api, mediaUrl, SiteSettings } from "@/lib/api";
 import Icon from "@/components/Icon";
 import { useLanguage } from "@/lib/i18n";
 
-export default function ConnectContent({
-  settings,
-  activeOffers,
-}: {
-  settings: SiteSettings;
-  activeOffers: MediaAsset[];
-}) {
+export default function ConnectContent({ settings }: { settings: SiteSettings }) {
   const { t } = useLanguage();
-  const [offersOpen, setOffersOpen] = useState(false);
-  const offersRef = useRef<HTMLDivElement>(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
-
-  function handleShowOffers() {
-    setOffersOpen(true);
-    requestAnimationFrame(() => offersRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }
 
   return (
     <section className="flex min-h-[90svh] flex-col items-center bg-[var(--color-primary-dark)] px-5 pb-16 pt-28 text-white">
@@ -58,8 +44,8 @@ export default function ConnectContent({
           </a>
         )}
 
-        <button
-          onClick={handleShowOffers}
+        <a
+          href="/connect/offers"
           className="flex flex-col items-center gap-3 rounded-2xl bg-white/10 p-8 text-center transition-colors hover:bg-white/15"
         >
           <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-accent)] text-white">
@@ -67,7 +53,7 @@ export default function ConnectContent({
           </span>
           <span className="text-lg font-semibold">{t("latest_offers")}</span>
           <span className="text-sm text-white/65">{t("latest_offers_sub")}</span>
-        </button>
+        </a>
 
         <a
           href="/contact"
@@ -92,30 +78,6 @@ export default function ConnectContent({
         </button>
       </div>
 
-      {offersOpen && (
-        <div ref={offersRef} className="mt-16 w-full max-w-5xl scroll-mt-24">
-          {activeOffers.length === 0 ? (
-            <p className="text-center text-white/60">{t("no_offers")}</p>
-          ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {activeOffers.map((item) => (
-                <div key={item.id} className="relative aspect-[16/9] overflow-hidden rounded-2xl shadow-md">
-                  <LoadingImage src={mediaUrl(item.image_path)} alt={item.title} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
-                  {item.title && (
-                    <>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                      <span className="absolute bottom-4 left-5 right-5 font-[var(--font-display)] text-xl text-white">
-                        {item.title}
-                      </span>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       <a href="/" className="btn btn-light mt-14">
         {t("visit_full_site")}
       </a>
@@ -125,6 +87,16 @@ export default function ConnectContent({
   );
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[0-9+\-\s()]{7,20}$/;
+
+function isValidContact(contact: string): boolean {
+  const value = contact.trim();
+  if (value.includes("@")) return EMAIL_RE.test(value);
+  const digitCount = (value.match(/\d/g) || []).length;
+  return PHONE_RE.test(value) && digitCount >= 7;
+}
+
 function BudgetModal({ onClose }: { onClose: () => void }) {
   const { t } = useLanguage();
   const [name, setName] = useState("");
@@ -132,26 +104,31 @@ function BudgetModal({ onClose }: { onClose: () => void }) {
   const [budget, setBudget] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"" | "invalid" | "server">("");
   const [success, setSuccess] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !contact.trim() || !budget.trim()) return;
+    if (!isValidContact(contact)) {
+      setError("invalid");
+      return;
+    }
     setSubmitting(true);
-    setError(false);
+    setError("");
     const isEmail = contact.includes("@");
     try {
       await api.createEnquiry({
         name: name.trim(),
-        email: isEmail ? contact.trim() : "no-email-provided@kcopi.com",
-        phone: isEmail ? "" : contact.trim(),
+        email: isEmail ? contact.trim() : undefined,
+        phone: isEmail ? undefined : contact.trim(),
         budget: budget.trim(),
-        message: notes.trim() || "Submitted via the QR budget form.",
+        message: notes.trim(),
+        source: "qr_budget",
       });
       setSuccess(true);
     } catch {
-      setError(true);
+      setError("server");
     } finally {
       setSubmitting(false);
     }
@@ -215,7 +192,8 @@ function BudgetModal({ onClose }: { onClose: () => void }) {
                 rows={2}
                 className="w-full resize-none rounded-lg border border-[var(--color-line)] px-3.5 py-2.5 text-sm"
               />
-              {error && <p className="text-sm text-red-600">{t("budget_form_error")}</p>}
+              {error === "invalid" && <p className="text-sm text-red-600">{t("budget_form_invalid_contact")}</p>}
+              {error === "server" && <p className="text-sm text-red-600">{t("budget_form_error")}</p>}
               <button type="submit" disabled={submitting} className="btn btn-primary w-full disabled:opacity-60">
                 {submitting ? t("budget_form_sending") : t("budget_form_submit")}
               </button>

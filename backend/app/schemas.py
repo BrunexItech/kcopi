@@ -1,6 +1,9 @@
+import re
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, model_validator
+
+PHONE_RE = re.compile(r"^[0-9+\-\s()]{7,20}$")
 
 
 # ---------- Destination ----------
@@ -114,13 +117,26 @@ class GalleryImageOut(GalleryImageBase):
 # ---------- Enquiry ----------
 class EnquiryCreate(BaseModel):
     name: str
-    email: EmailStr
+    email: Optional[EmailStr] = None
     phone: Optional[str] = ""
     destination: Optional[str] = ""
     dates: Optional[str] = ""
     guests: Optional[int] = None
     message: Optional[str] = ""
     budget: Optional[str] = ""
+    source: Optional[str] = "contact_page"
+
+    @model_validator(mode="after")
+    def require_valid_contact(self):
+        phone = (self.phone or "").strip()
+        if phone:
+            digit_count = sum(1 for c in phone if c.isdigit())
+            if not PHONE_RE.match(phone) or digit_count < 7:
+                raise ValueError("Enter a valid phone number.")
+            self.phone = phone
+        if not self.email and not phone:
+            raise ValueError("Provide a valid email address or phone number.")
+        return self
 
 
 class EnquiryUpdate(BaseModel):
@@ -131,13 +147,14 @@ class EnquiryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
-    email: str
+    email: Optional[str] = ""
     phone: Optional[str] = ""
     destination: Optional[str] = ""
     dates: Optional[str] = ""
     guests: Optional[int] = None
     message: Optional[str] = ""
     budget: Optional[str] = ""
+    source: Optional[str] = "contact_page"
     status: str
     created_at: datetime
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingImage from "@/components/LoadingImage";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -28,8 +29,11 @@ export default function AdminGalleryPage() {
     setUploading(true);
     try {
       await adminApi.uploadGalleryImage(file, alt, category);
+      toast.success("Image added to the gallery.");
       setAlt("");
       load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
     }
@@ -43,8 +47,13 @@ export default function AdminGalleryPage() {
       tone: "danger",
     });
     if (!ok) return;
-    await adminApi.deleteGalleryImage(id);
-    load();
+    try {
+      await adminApi.deleteGalleryImage(id);
+      toast.success("Image deleted.");
+      load();
+    } catch {
+      toast.error("Couldn't delete the image. Please try again.");
+    }
   }
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import Icon from "@/components/Icon";
 import StatusBanner, { Status, extractDetail } from "@/components/StatusBanner";
@@ -43,8 +44,9 @@ export default function AdminNewsletterPage() {
     try {
       await adminApi.deleteNewsletterSubscriber(id);
       setSubscribers((prev) => prev.filter((s) => s.id !== id));
+      toast.success("Subscriber removed.");
     } catch {
-      alert("Failed to remove subscriber. Please try again.");
+      toast.error("Failed to remove subscriber. Please try again.");
     } finally {
       setDeletingId(null);
     }

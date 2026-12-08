@@ -35,7 +35,7 @@ def run_light_migrations():
         "tours": [("translations", "JSON DEFAULT '{}'")],
         "blog_posts": [("translations", "JSON DEFAULT '{}'")],
         "site_settings": [("google_review_url", "VARCHAR DEFAULT ''")],
-        "enquiries": [("budget", "VARCHAR DEFAULT ''")],
+        "enquiries": [("budget", "VARCHAR DEFAULT ''"), ("source", "VARCHAR DEFAULT 'contact_page'")],
     }
     with engine.begin() as conn:
         for table, columns in wanted_columns.items():

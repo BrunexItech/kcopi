@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -45,13 +46,17 @@ export default function AdminToursPage() {
     try {
       if (editing.id) {
         await adminApi.updateTour(editing.id, editing);
+        toast.success("Tour updated.");
       } else {
         await adminApi.createTour(editing as Tour);
+        toast.success("Tour added.");
       }
       setEditing(null);
       load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Save failed");
+      const msg = e instanceof Error ? e.message : "Save failed";
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -63,8 +68,13 @@ export default function AdminToursPage() {
       tone: "danger",
     });
     if (!ok) return;
-    await adminApi.deleteTour(id);
-    load();
+    try {
+      await adminApi.deleteTour(id);
+      toast.success("Tour deleted.");
+      load();
+    } catch {
+      toast.error("Couldn't delete the tour. Please try again.");
+    }
   }
 
   async function handleUpload(file: File) {

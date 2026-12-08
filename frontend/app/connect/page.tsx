@@ -9,11 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function ConnectPage() {
-  const [settings, promotions] = await Promise.all([
-    api.getSettings(),
-    api.getPromotions().catch(() => []),
-  ]);
-  const activeOffers = promotions.filter((p) => p.category === "promotion" || p.category === "poster");
-
-  return <ConnectContent settings={settings} activeOffers={activeOffers} />;
+  const settings = await api.getSettings();
+  return <ConnectContent settings={settings} />;
 }
