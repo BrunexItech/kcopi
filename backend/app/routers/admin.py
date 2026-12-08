@@ -1,7 +1,9 @@
 import os
 import shutil
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -19,6 +21,7 @@ from ..models import (
 )
 from .. import schemas
 from ..auth import get_current_admin, hash_password, verify_password
+from ..mailer import send_email
 from ..push import VAPID_PUBLIC_KEY
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(get_current_admin)])
@@ -252,6 +255,34 @@ def admin_list_newsletter_subscribers(db: Session = Depends(get_db)):
     return db.query(NewsletterSubscriber).order_by(NewsletterSubscriber.created_at.desc()).all()
 
 
+@router.delete("/newsletter/{subscriber_id}", status_code=204)
+def admin_delete_newsletter_subscriber(subscriber_id: int, db: Session = Depends(get_db)):
+    sub = db.query(NewsletterSubscriber).get(subscriber_id)
+    if not sub:
+        raise HTTPException(status_code=404, detail="Subscriber not found")
+    db.delete(sub)
+    db.commit()
+
+
+@router.post("/newsletter/send")
+def admin_send_newsletter(
+    payload: schemas.NewsletterSendRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    subscribers = db.query(NewsletterSubscriber).all()
+    if not subscribers:
+        raise HTTPException(status_code=400, detail="There are no subscribers to send to")
+    for sub in subscribers:
+        background_tasks.add_task(
+            send_email,
+            sub.email,
+            payload.subject,
+            f"{payload.message}\n\n---\nYou're receiving this because you subscribed to the Kcopi Global newsletter.",
+        )
+    return {"status": "queued", "recipients": len(subscribers)}
+
+
 # ---------- Enquiries ----------
 @router.get("/enquiries", response_model=list[schemas.EnquiryOut])
 def admin_list_enquiries(db: Session = Depends(get_db)):
@@ -349,3 +380,44 @@ def admin_push_subscribe(payload: schemas.PushSubscriptionCreate, db: Session = 
 def admin_push_unsubscribe(payload: schemas.PushUnsubscribeRequest, db: Session = Depends(get_db)):
     db.query(PushSubscription).filter(PushSubscription.endpoint == payload.endpoint).delete()
     db.commit()
+
+
+# ---------- Dashboard ----------
+DASHBOARD_WINDOW_DAYS = 14
+
+
+def _daily_counts(dates: list[datetime], window_days: int) -> list[schemas.DayCount]:
+    today = datetime.now(timezone.utc).date()
+    buckets = {today - timedelta(days=i): 0 for i in range(window_days - 1, -1, -1)}
+    for d in dates:
+        day = d.date()
+        if day in buckets:
+            buckets[day] += 1
+    return [schemas.DayCount(date=day.isoformat(), count=count) for day, count in buckets.items()]
+
+
+@router.get("/dashboard/stats", response_model=schemas.DashboardStats)
+def admin_dashboard_stats(db: Session = Depends(get_db)):
+    enquiries = db.query(Enquiry).all()
+    subscribers = db.query(NewsletterSubscriber).all()
+
+    destination_counts = Counter((e.destination or "Not specified").strip() or "Not specified" for e in enquiries)
+    status_counts = Counter(e.status or "new" for e in enquiries)
+
+    totals = {
+        "destinations": db.query(Destination).count(),
+        "tours": db.query(Tour).count(),
+        "gallery": db.query(GalleryImage).count(),
+        "enquiries": len(enquiries),
+        "subscribers": len(subscribers),
+    }
+
+    top_destinations = [schemas.NamedCount(name=name, count=count) for name, count in destination_counts.most_common(6)]
+
+    return schemas.DashboardStats(
+        totals=totals,
+        enquiries_by_day=_daily_counts([e.created_at for e in enquiries], DASHBOARD_WINDOW_DAYS),
+        subscribers_by_day=_daily_counts([s.created_at for s in subscribers], DASHBOARD_WINDOW_DAYS),
+        enquiries_by_destination=top_destinations,
+        enquiries_by_status=[schemas.NamedCount(name=name, count=count) for name, count in status_counts.items()],
+    )

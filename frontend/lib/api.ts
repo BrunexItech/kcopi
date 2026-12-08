@@ -287,6 +287,22 @@ export const adminApi = {
 
   listNewsletterSubscribers: () =>
     adminFetch<{ id: number; email: string; created_at: string }[]>("/api/admin/newsletter"),
+  deleteNewsletterSubscriber: (id: number) =>
+    adminFetch<void>(`/api/admin/newsletter/${id}`, { method: "DELETE" }),
+  sendNewsletter: (subject: string, message: string) =>
+    adminFetch<{ status: string; recipients: number }>("/api/admin/newsletter/send", {
+      method: "POST",
+      body: JSON.stringify({ subject, message }),
+    }),
+
+  getDashboardStats: () =>
+    adminFetch<{
+      totals: Record<string, number>;
+      enquiries_by_day: { date: string; count: number }[];
+      subscribers_by_day: { date: string; count: number }[];
+      enquiries_by_destination: { name: string; count: number }[];
+      enquiries_by_status: { name: string; count: number }[];
+    }>("/api/admin/dashboard/stats"),
 
   getSettings: () => adminFetch<SiteSettings>("/api/admin/settings"),
   updateSettings: (data: SiteSettings) =>

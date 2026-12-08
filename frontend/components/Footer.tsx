@@ -9,12 +9,6 @@ import { subscribePageLoading } from "@/lib/pageLoadingSignal";
 import { api } from "@/lib/api";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 
-const SOCIAL_COLOR: Record<"instagram" | "tiktok" | "facebook", string> = {
-  instagram: "text-[#E1306C]",
-  tiktok: "text-white",
-  facebook: "text-[#1877F2]",
-};
-
 function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -103,7 +97,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className={`grid h-9 w-9 place-items-center transition-transform hover:-translate-y-0.5 ${SOCIAL_COLOR[s.name]}`}
+                    className="grid h-9 w-9 place-items-center transition-transform hover:-translate-y-0.5"
                   >
                     <Icon name={s.name} className="h-6 w-6" />
                   </a>

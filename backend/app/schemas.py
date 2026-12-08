@@ -178,6 +178,30 @@ class NewsletterSubscriberOut(BaseModel):
     created_at: datetime
 
 
+class NewsletterSendRequest(BaseModel):
+    subject: str
+    message: str
+
+
+# ---------- Dashboard ----------
+class DayCount(BaseModel):
+    date: str
+    count: int
+
+
+class NamedCount(BaseModel):
+    name: str
+    count: int
+
+
+class DashboardStats(BaseModel):
+    totals: dict[str, int]
+    enquiries_by_day: list[DayCount]
+    subscribers_by_day: list[DayCount]
+    enquiries_by_destination: list[NamedCount]
+    enquiries_by_status: list[NamedCount]
+
+
 # ---------- Media library ----------
 class MediaAssetBase(BaseModel):
     title: str = ""
