@@ -45,7 +45,9 @@ export default function TourDetailContent({
 
           <div className="space-y-16 sm:space-y-20">
             {tour.itinerary.map((day, i) => {
-              const img = dayImage(i);
+              const fallbackImg = dayImage(i);
+              const imgSrc = day.image || (fallbackImg ? fallbackImg.image_path : "");
+              const imgAlt = day.image ? day.title : fallbackImg?.alt || day.title;
               const reversed = i % 2 === 1;
               return (
                 <div
@@ -55,10 +57,10 @@ export default function TourDetailContent({
                   }`}
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-lg lg:w-[46%]">
-                    {img ? (
+                    {imgSrc ? (
                       <LoadingImage
-                        src={mediaUrl(img.image_path)}
-                        alt={img.alt || day.title}
+                        src={mediaUrl(imgSrc)}
+                        alt={imgAlt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 46vw"
                         className="object-cover"

@@ -21,6 +21,7 @@ export interface ItineraryDay {
   label: string;
   title: string;
   desc: string;
+  image?: string;
 }
 
 export interface Tour {

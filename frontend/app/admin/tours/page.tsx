@@ -76,9 +76,14 @@ export default function AdminToursPage() {
     setEditing(withTranslatedField(editing, lang, "itinerary", itinerary));
   }
 
+  async function handleDayImageUpload(i: number, file: File) {
+    const { path } = await adminApi.uploadImage(file);
+    updateDay(i, "image", path);
+  }
+
   function addDay() {
     if (!editing) return;
-    setEditing(withTranslatedField(editing, lang, "itinerary", [...currentItinerary(), { label: "", title: "", desc: "" }]));
+    setEditing(withTranslatedField(editing, lang, "itinerary", [...currentItinerary(), { label: "", title: "", desc: "", image: "" }]));
   }
 
   function removeDay(i: number) {
@@ -257,6 +262,24 @@ export default function AdminToursPage() {
                       rows={2}
                       className="mt-2 w-full rounded border border-[var(--color-line)] px-2 py-1.5 text-sm"
                     />
+                    {lang === "en" ? (
+                      <div className="mt-2 flex flex-col gap-1">
+                        <label className="text-[11px] font-bold uppercase text-[var(--color-ink-soft)]">Day Photo</label>
+                        {day.image && <p className="truncate text-xs text-[var(--color-ink-soft)]">{day.image}</p>}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => e.target.files?.[0] && handleDayImageUpload(i, e.target.files[0])}
+                          className="text-xs"
+                        />
+                      </div>
+                    ) : (
+                      !day.image && (
+                        <p className="mt-2 text-[11px] text-[var(--color-ink-soft)]">
+                          Uses the same photo as the English version — set it on the English tab.
+                        </p>
+                      )
+                    )}
                   </div>
                 ))}
               </div>

@@ -49,6 +49,7 @@ class ItineraryDay(BaseModel):
     label: str
     title: str
     desc: str
+    image: str = ""
 
 
 class TourBase(BaseModel):

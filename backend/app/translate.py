@@ -54,6 +54,12 @@ def _translate_text(text: str, target: str) -> str | None:
             return None
 
 
+# Dict keys that hold data, not prose — a file path, URL, etc. — and must
+# never be sent to the translator even though they're strings. An itinerary
+# day's "image" is the current example.
+NON_TEXT_KEYS = {"image"}
+
+
 def _translate_value(value, target: str):
     """Translates a string, a list of strings, or a list of dicts of strings
     (e.g. a tour's itinerary). Returns None if nothing could be translated.
@@ -72,6 +78,8 @@ def _translate_value(value, target: str):
             elif isinstance(item, dict):
                 new_item = dict(item)
                 for key, val in item.items():
+                    if key in NON_TEXT_KEYS:
+                        continue
                     if isinstance(val, str) and val.strip():
                         translated = _translate_text(val, target)
                         if translated:
