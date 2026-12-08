@@ -57,31 +57,31 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     />
     <div className="min-h-screen bg-[var(--color-bg-alt)]">
       <div className="border-b border-[var(--color-line)] bg-[var(--color-primary-dark)] text-white">
-        <div className="container-page flex flex-wrap items-center justify-between gap-4 py-4">
-          <div className="flex items-center gap-8">
-            <Link href="/admin" className="font-[var(--font-display)] text-lg font-bold">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-8">
+            <Link href="/admin" className="flex-shrink-0 font-[var(--font-display)] text-lg font-bold">
               Kcopi Global Admin
             </Link>
-            <nav className="hidden flex-wrap gap-6 sm:flex">
+            <nav className="hidden min-w-0 flex-1 items-center gap-4 overflow-x-auto sm:flex lg:gap-6">
               {LINKS.map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`text-sm font-medium ${pathname === l.href ? "text-[var(--color-gold)]" : "text-white/80 hover:text-white"}`}
+                  className={`flex-shrink-0 whitespace-nowrap text-sm font-medium ${pathname === l.href ? "text-[var(--color-gold)]" : "text-white/80 hover:text-white"}`}
                 >
                   {l.label}
                 </Link>
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-shrink-0 items-center gap-3 lg:gap-5">
             <NotificationBell />
             <button
               onClick={() => {
                 adminApi.logout();
                 router.replace("/admin/login");
               }}
-              className="rounded-full border border-white/30 px-4 py-1.5 text-sm"
+              className="flex-shrink-0 whitespace-nowrap rounded-full border border-white/30 px-4 py-1.5 text-sm"
             >
               Log out
             </button>
