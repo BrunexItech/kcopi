@@ -132,12 +132,14 @@ def create_enquiry(
         f"Destination: {enquiry.destination or '-'}\n"
         f"Dates: {enquiry.dates or '-'}\n"
         f"Guests: {enquiry.guests or '-'}\n"
+        f"Budget: {enquiry.budget or '-'}\n"
         f"Message: {enquiry.message or '-'}\n",
     )
     background_tasks.add_task(
         send_push_to_admins,
         f"New enquiry from {enquiry.name}",
-        f"{enquiry.destination or 'General enquiry'} · {enquiry.guests or '?'} guest(s)",
+        f"{enquiry.destination or 'General enquiry'} · {enquiry.guests or '?'} guest(s)"
+        + (f" · Budget: {enquiry.budget}" if enquiry.budget else ""),
     )
     background_tasks.add_task(
         send_email,

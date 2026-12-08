@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import LoadingImage from "@/components/LoadingImage";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, GalleryImage, mediaUrl } from "@/lib/api";
 
 export default function AdminGalleryPage() {
+  const confirm = useConfirm();
   const [items, setItems] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [alt, setAlt] = useState("");
@@ -34,7 +36,13 @@ export default function AdminGalleryPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Delete this image?")) return;
+    const ok = await confirm({
+      title: "Delete this image?",
+      message: "This will permanently remove the image from the gallery. This action cannot be undone.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     await adminApi.deleteGalleryImage(id);
     load();
   }

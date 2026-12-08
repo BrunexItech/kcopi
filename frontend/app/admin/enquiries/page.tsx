@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, Enquiry } from "@/lib/api";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -11,6 +12,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function AdminEnquiriesPage() {
+  const confirm = useConfirm();
   const [items, setItems] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,7 +32,13 @@ export default function AdminEnquiriesPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Delete this enquiry? This cannot be undone.")) return;
+    const ok = await confirm({
+      title: "Delete this enquiry?",
+      message: "This will permanently remove the enquiry and its details. This action cannot be undone.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     await adminApi.deleteEnquiry(id);
     load();
   }
@@ -58,7 +66,7 @@ export default function AdminEnquiriesPage() {
                   {e.status}
                 </span>
               </div>
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
                 <div>
                   <dt className="text-xs uppercase text-[var(--color-ink-soft)]">Destination</dt>
                   <dd>{e.destination || "—"}</dd>
@@ -70,6 +78,10 @@ export default function AdminEnquiriesPage() {
                 <div>
                   <dt className="text-xs uppercase text-[var(--color-ink-soft)]">Guests</dt>
                   <dd>{e.guests ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase text-[var(--color-ink-soft)]">Budget</dt>
+                  <dd>{e.budget || "—"}</dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase text-[var(--color-ink-soft)]">Received</dt>

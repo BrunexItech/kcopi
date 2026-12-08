@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
+import ConfirmProvider from "@/components/ConfirmDialog";
 import { adminApi } from "@/lib/api";
 
 const LINKS = [
@@ -37,6 +38,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
+    <ConfirmProvider>
     <div className="min-h-screen bg-[var(--color-bg-alt)]">
       <div className="border-b border-[var(--color-line)] bg-[var(--color-primary-dark)] text-white">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-4">
@@ -83,5 +85,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       </div>
       <div className="container-page py-10">{children}</div>
     </div>
+    </ConfirmProvider>
   );
 }

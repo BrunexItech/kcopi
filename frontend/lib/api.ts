@@ -68,6 +68,7 @@ export interface Enquiry {
   dates?: string;
   guests?: number | null;
   message?: string;
+  budget?: string;
   status: string;
   created_at: string;
 }
@@ -162,6 +163,7 @@ export const api = {
     dates?: string;
     guests?: number;
     message?: string;
+    budget?: string;
   }) =>
     apiFetch<Enquiry>("/api/enquiries", {
       method: "POST",

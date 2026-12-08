@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, BlogPost } from "@/lib/api";
 
 const EMPTY: Partial<BlogPost> = {
@@ -16,6 +17,7 @@ const EMPTY: Partial<BlogPost> = {
 };
 
 export default function AdminBlogPage() {
+  const confirm = useConfirm();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<BlogPost> | null>(null);
@@ -49,7 +51,13 @@ export default function AdminBlogPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Delete this article?")) return;
+    const ok = await confirm({
+      title: "Delete this article?",
+      message: "This will permanently remove the blog post from the site. This action cannot be undone.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     await adminApi.deleteBlogPost(id);
     load();
   }

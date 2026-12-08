@@ -120,6 +120,7 @@ class EnquiryCreate(BaseModel):
     dates: Optional[str] = ""
     guests: Optional[int] = None
     message: Optional[str] = ""
+    budget: Optional[str] = ""
 
 
 class EnquiryUpdate(BaseModel):
@@ -136,6 +137,7 @@ class EnquiryOut(BaseModel):
     dates: Optional[str] = ""
     guests: Optional[int] = None
     message: Optional[str] = ""
+    budget: Optional[str] = ""
     status: str
     created_at: datetime
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, Tour, ItineraryDay } from "@/lib/api";
 
 const EMPTY: Partial<Tour> = {
@@ -21,6 +22,7 @@ const EMPTY: Partial<Tour> = {
 };
 
 export default function AdminToursPage() {
+  const confirm = useConfirm();
   const [items, setItems] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<Tour> | null>(null);
@@ -54,7 +56,13 @@ export default function AdminToursPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Delete this tour? This cannot be undone.")) return;
+    const ok = await confirm({
+      title: "Delete this tour?",
+      message: "This will permanently remove the tour package from the site. This action cannot be undone.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     await adminApi.deleteTour(id);
     load();
   }

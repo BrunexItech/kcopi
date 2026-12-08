@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import Icon from "@/components/Icon";
 import StatusBanner, { Status, extractDetail } from "@/components/StatusBanner";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi } from "@/lib/api";
 
 type Subscriber = { id: number; email: string; created_at: string };
 
 export default function AdminNewsletterPage() {
+  const confirm = useConfirm();
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -30,7 +32,13 @@ export default function AdminNewsletterPage() {
   useEffect(load, []);
 
   async function handleDelete(id: number) {
-    if (!confirm("Remove this subscriber?")) return;
+    const ok = await confirm({
+      title: "Remove this subscriber?",
+      message: "They will stop receiving newsletters and will need to sign up again to rejoin the list.",
+      confirmLabel: "Remove",
+      tone: "danger",
+    });
+    if (!ok) return;
     setDeletingId(id);
     try {
       await adminApi.deleteNewsletterSubscriber(id);
@@ -51,7 +59,12 @@ export default function AdminNewsletterPage() {
       setSendStatus({ type: "error", text: "There are no subscribers to send to yet." });
       return;
     }
-    if (!confirm(`Send this newsletter to ${subscribers.length} subscriber(s)?`)) return;
+    const ok = await confirm({
+      title: "Send this newsletter?",
+      message: `This will email ${subscribers.length} subscriber${subscribers.length === 1 ? "" : "s"} right away. Double-check the subject and message before sending.`,
+      confirmLabel: "Send newsletter",
+    });
+    if (!ok) return;
 
     setSending(true);
     setSendStatus(null);

@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import LoadingImage from "@/components/LoadingImage";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, MediaAsset, mediaUrl } from "@/lib/api";
 
 const CATEGORIES = ["promotion", "poster", "general"];
 
 export default function AdminMediaPage() {
+  const confirm = useConfirm();
   const [items, setItems] = useState<MediaAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
@@ -41,7 +43,13 @@ export default function AdminMediaPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Delete this media asset?")) return;
+    const ok = await confirm({
+      title: "Delete this media asset?",
+      message: "This will permanently remove the file. If it's an active promotion, it will disappear from the site immediately.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     await adminApi.deleteMedia(id);
     load();
   }

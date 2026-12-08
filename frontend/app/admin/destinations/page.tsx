@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { LangTabs, LangCode, translatedValue, withTranslatedField } from "@/components/LangTabs";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { adminApi, Destination } from "@/lib/api";
 
 const EMPTY: Partial<Destination> = {
@@ -20,6 +21,7 @@ const EMPTY: Partial<Destination> = {
 };
 
 export default function AdminDestinationsPage() {
+  const confirm = useConfirm();
   const [items, setItems] = useState<Destination[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<Destination> | null>(null);
@@ -62,7 +64,13 @@ export default function AdminDestinationsPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Delete this destination? This cannot be undone.")) return;
+    const ok = await confirm({
+      title: "Delete this destination?",
+      message: "This will permanently remove the destination and its photos from the site. This action cannot be undone.",
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
+    if (!ok) return;
     await adminApi.deleteDestination(id);
     load();
   }

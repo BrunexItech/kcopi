@@ -74,6 +74,7 @@ class Enquiry(Base):
     dates = Column(String, nullable=True, default="")
     guests = Column(Integer, nullable=True)
     message = Column(Text, nullable=True, default="")
+    budget = Column(String, nullable=True, default="")
     status = Column(String, nullable=False, default="new")  # new | contacted | closed
     created_at = Column(DateTime, default=now_utc)
 
