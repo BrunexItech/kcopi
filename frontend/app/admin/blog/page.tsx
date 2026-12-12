@@ -77,6 +77,16 @@ export default function AdminBlogPage() {
     load();
   }
 
+  async function handleCoverUpload(file: File) {
+    try {
+      const { path } = await adminApi.uploadImage(file);
+      setEditing((prev) => (prev ? { ...prev, cover_image: path } : prev));
+      toast.success("Cover image uploaded.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    }
+  }
+
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
@@ -116,12 +126,13 @@ export default function AdminBlogPage() {
               </select>
             </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Cover Image Path</label>
+              <label className="text-xs font-bold uppercase text-[var(--color-ink-soft)]">Cover Image</label>
+              {editing.cover_image && <p className="truncate text-xs text-[var(--color-ink-soft)]">{editing.cover_image}</p>}
               <input
-                value={editing.cover_image || ""}
-                onChange={(e) => setEditing({ ...editing, cover_image: e.target.value })}
-                placeholder="/static/img/..."
-                className="rounded-lg border border-[var(--color-line)] px-3 py-2.5"
+                type="file"
+                accept="image/*"
+                onChange={(e) => e.target.files?.[0] && handleCoverUpload(e.target.files[0])}
+                className="text-sm"
               />
             </div>
           </div>

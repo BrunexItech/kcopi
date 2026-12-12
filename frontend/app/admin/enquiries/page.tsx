@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import { useConfirm } from "@/components/ConfirmDialog";
+import { markEnquiriesSeen } from "@/components/NotificationBell";
 import { adminApi, Enquiry } from "@/lib/api";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -45,7 +46,10 @@ export default function AdminEnquiriesPage() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+    markEnquiriesSeen();
+  }, []);
 
   async function updateStatus(id: number, status: string) {
     try {
